@@ -5,6 +5,7 @@ import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { Input } from "@infinite-canvas/plugin-sdk/ui/input";
 import { PromptMasonry } from "@workbench/components/prompts/prompt-masonry";
 import { PromptDetailDialog } from "@workbench/components/prompts/prompt-detail-dialog";
+import { PromptFilterChips, filterTagsOf } from "@workbench/components/prompts/prompt-filter-chips";
 import { useCopyText } from "@workbench/hooks/use-copy-text";
 import { ALL_PROMPTS_OPTION, fetchPrompts, type Prompt } from "@workbench/services/api/prompts";
 import { greeting } from "@workbench/lib/greeting";
@@ -21,6 +22,7 @@ const LANDING_PROMPT_COUNT = 24;
 export default function LandingPage({ onSignIn }: { onSignIn: () => void }) {
     const [items, setItems] = useState<Prompt[]>([]);
     const [keyword, setKeyword] = useState("");
+    const [materialFilter, setMaterialFilter] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
     const [selected, setSelected] = useState<Prompt | null>(null);
@@ -30,16 +32,17 @@ export default function LandingPage({ onSignIn }: { onSignIn: () => void }) {
     useEffect(() => {
         let alive = true;
         const trimmed = keyword.trim();
+        const tags = filterTagsOf(materialFilter);
         // 输入时防抖 300ms 再查，避免每敲一个字都发请求。
         const timer = window.setTimeout(() => {
             setLoading(true);
-            fetchPrompts({ page: 1, pageSize: LANDING_PROMPT_COUNT, category: ALL_PROMPTS_OPTION, keyword: trimmed })
+            fetchPrompts({ page: 1, pageSize: LANDING_PROMPT_COUNT, category: ALL_PROMPTS_OPTION, keyword: trimmed, tag: tags })
                 .then((result) => { if (alive) { setItems(result.items); setFailed(false); } })
                 .catch(() => { if (alive) setFailed(true); })
                 .finally(() => { if (alive) setLoading(false); });
         }, trimmed ? 300 : 0);
         return () => { alive = false; window.clearTimeout(timer); };
-    }, [keyword]);
+    }, [keyword, materialFilter]);
 
     return <main className="h-dvh overflow-y-auto bg-background bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] text-foreground dark:bg-[radial-gradient(rgba(245,245,244,.16)_1px,transparent_1px)]">
         <div className="mx-auto w-full max-w-6xl px-6 pb-16 pt-8 sm:pt-12">
@@ -76,6 +79,7 @@ export default function LandingPage({ onSignIn }: { onSignIn: () => void }) {
                         <h2 id="landing-materials" className="text-lg font-semibold">素材</h2>
                         <p className="mt-1 text-xs text-muted-foreground">来自提示词库</p>
                     </div>
+                    <PromptFilterChips value={materialFilter} onChange={setMaterialFilter} className="flex-1" />
                     <label className="relative block w-full sm:w-64">
                         <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
@@ -91,7 +95,7 @@ export default function LandingPage({ onSignIn }: { onSignIn: () => void }) {
                     {Array.from({ length: 8 }, (_, item) => <div key={item} className="aspect-square animate-pulse rounded-xl bg-foreground/[0.05]" />)}
                 </div> : failed ? <p className="mt-4 rounded-xl border border-dashed border-border py-12 text-center text-sm text-muted-foreground">素材暂时无法加载</p> : items.length ? <div className="mt-4">
                     <PromptMasonry items={items} onOpen={setSelected} onCopy={(item) => void copyText(item.prompt, "提示词已复制")} onSave={onSignIn} />
-                </div> : <p className="mt-4 rounded-xl border border-dashed border-border py-12 text-center text-sm text-muted-foreground">{keyword.trim() ? "没有找到匹配的素材" : "暂无素材"}</p>}
+                </div> : <p className="mt-4 rounded-xl border border-dashed border-border py-12 text-center text-sm text-muted-foreground">{keyword.trim() || materialFilter ? "没有找到匹配的素材" : "暂无素材"}</p>}
             </section>
         </div>
         <PromptDetailDialog prompt={selected} onClose={() => setSelected(null)} onCopy={(text) => void copyText(text, "提示词已复制")} onSaveAsset={onSignIn} />

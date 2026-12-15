@@ -12,6 +12,7 @@ import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
 import { PromptMasonry } from "@workbench/components/prompts/prompt-masonry";
 import { usePromptList } from "@workbench/components/prompts/use-prompt-list";
 import { PromptDetailDialog } from "@workbench/components/prompts/prompt-detail-dialog";
+import { PromptFilterChips, filterTagsOf } from "@workbench/components/prompts/prompt-filter-chips";
 import { CreateComposer } from "@workbench/pages/create/components/create-composer";
 import { CanvasProjectCard } from "@workbench/components/canvas/canvas-project-card";
 import { CanvasDeleteProjectsDialog } from "@workbench/components/canvas/canvas-delete-projects-dialog";
@@ -44,12 +45,13 @@ export default function HomePage() {
     const hydrated = useCanvasStore((state) => state.hydrated);
     const [mode, setMode] = useState<HomeMode>("create");
     const [promptKeyword, setPromptKeyword] = useState("");
+    const [materialFilter, setMaterialFilter] = useState<string | null>(null);
     const [type, setType] = useState<CreateMode>("agent");
     const [prompt, setPrompt] = useState("");
     const [preparing, setPreparing] = useState(false);
     const [promptDialogOpen, setPromptDialogOpen] = useState(false);
     const [assetPickerOpen, setAssetPickerOpen] = useState(false);
-    const { query: promptsQuery, items: prompts } = usePromptList({ keyword: promptKeyword, tags: [], category: ALL_PROMPTS_OPTION });
+    const { query: promptsQuery, items: prompts } = usePromptList({ keyword: promptKeyword, tags: filterTagsOf(materialFilter), category: ALL_PROMPTS_OPTION });
     const [selectedPrompt, setSelectedPrompt] = useState<Prompt | null>(null);
     const copyText = useCopyText();
     const pageSignal = useRef(new AbortController());
@@ -181,6 +183,7 @@ export default function HomePage() {
                         <h2 id="home-materials" className="text-lg font-semibold">素材</h2>
                         <p className="mt-1 text-xs text-muted-foreground">来自提示词库</p>
                     </div>
+                    <PromptFilterChips value={materialFilter} onChange={setMaterialFilter} className="flex-1" />
                     <label className="relative block w-full sm:w-64">
                         <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input value={promptKeyword} onChange={(event) => setPromptKeyword(event.target.value)} placeholder="搜索素材…" aria-label="搜索素材" className="pl-9" />
@@ -188,7 +191,7 @@ export default function HomePage() {
                 </div>
                 {promptsQuery.isLoading ? <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
                     {Array.from({ length: 8 }, (_, item) => <div key={item} className="aspect-square animate-pulse rounded-xl bg-foreground/[0.05]" />)}
-                </div> : promptsQuery.isError ? <p className="mt-4 rounded-xl border border-dashed border-border py-12 text-center text-sm text-muted-foreground">素材暂时无法加载。</p> : prompts.length ? <div className="mt-4"><PromptMasonry items={prompts} onOpen={setSelectedPrompt} onCopy={(item) => void copyText(item.prompt, "提示词已复制")} onSave={(item) => void savePromptAsset(item)} /></div> : <p className="mt-4 rounded-xl border border-dashed border-border py-12 text-center text-sm text-muted-foreground">{promptKeyword.trim() ? "没有找到匹配的素材" : "暂无素材"}</p>}
+                </div> : promptsQuery.isError ? <p className="mt-4 rounded-xl border border-dashed border-border py-12 text-center text-sm text-muted-foreground">素材暂时无法加载。</p> : prompts.length ? <div className="mt-4"><PromptMasonry items={prompts} onOpen={setSelectedPrompt} onCopy={(item) => void copyText(item.prompt, "提示词已复制")} onSave={(item) => void savePromptAsset(item)} /></div> : <p className="mt-4 rounded-xl border border-dashed border-border py-12 text-center text-sm text-muted-foreground">{promptKeyword.trim() || materialFilter ? "没有找到匹配的素材" : "暂无素材"}</p>}
                 {!promptsQuery.isLoading && !promptsQuery.isError && prompts.length ? <p className="mt-6 text-center text-xs text-muted-foreground">
                     {promptsQuery.isFetchingNextPage ? "加载中…" : promptsQuery.hasNextPage ? "继续向下滚动加载更多" : "已经到底了"}
                 </p> : null}
