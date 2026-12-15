@@ -72,7 +72,7 @@ export default function SharePage({ token }: { token: string }) {
     return <main className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
         <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-4 sm:px-5">
             <a href="/" className="flex shrink-0 items-center gap-2 text-sm font-semibold">
-                <BrandLogo className="size-5" defaultClassName="size-5 bg-stone-950 dark:bg-stone-100" />
+                <BrandLogo className="size-7.5" defaultClassName="size-7.5 bg-stone-950 dark:bg-stone-100" />
                 {siteName}
             </a>
             <span aria-hidden className="h-4 w-px shrink-0 bg-border" />

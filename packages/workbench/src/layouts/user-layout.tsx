@@ -28,7 +28,7 @@ import { BrandLogo } from "@workbench/components/ui/brand-logo";
 function BrandLink() {
     const siteName = useSiteStore((state) => state.name);
     return <Link to="/" className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-base font-medium tracking-tight">
-        <BrandLogo className="size-5" />{siteName}
+        <BrandLogo className="size-7.5" />{siteName}
     </Link>;
 }
 

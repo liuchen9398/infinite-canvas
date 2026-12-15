@@ -38,7 +38,7 @@ export default function LandingPage({ onSignIn }: { onSignIn: () => void }) {
         <div className="mx-auto w-full max-w-6xl px-6 pb-16 pt-8 sm:pt-12">
             <header className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2">
-                    <BrandLogo className="size-6" defaultClassName="size-6 bg-stone-950 dark:bg-stone-100" />
+                    <BrandLogo className="size-9" defaultClassName="size-9 bg-stone-950 dark:bg-stone-100" />
                     <span className="text-sm font-semibold">{siteName}</span>
                 </span>
                 <div className="flex items-center gap-2">
