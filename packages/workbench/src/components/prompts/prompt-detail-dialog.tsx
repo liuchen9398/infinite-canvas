@@ -1,8 +1,9 @@
 import { Copy, FileText, FolderPlus, X } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog } from "radix-ui";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 
+import { resolvePromptImageUrl } from "@workbench/services/network/runtime";
 import { formatPromptDate, type Prompt } from "@workbench/services/api/prompts";
 
 type PromptDetailDialogProps = {
@@ -17,6 +18,9 @@ export function PromptDetailDialog({ prompt: selected, onClose, onCopy, onSaveAs
     const [closing, setClosing] = useState<{ prompt: Prompt; container?: HTMLElement | null } | null>(null);
     const prompt = selected ?? closing?.prompt;
     const container = selected ? parent : closing?.container;
+    const [coverSrc, setCoverSrc] = useState(prompt?.coverUrl ?? "");
+    useEffect(() => { setCoverSrc(prompt?.coverUrl ?? ""); }, [prompt?.coverUrl]);
+    const proxyCover = resolvePromptImageUrl(prompt?.coverUrl ?? "");
     const trigger = useRef<HTMLElement | null>(null);
     const scrollTop = useRef(0);
     const restoreScroll = useCallback((element: HTMLDivElement | null) => {
@@ -53,12 +57,17 @@ export function PromptDetailDialog({ prompt: selected, onClose, onCopy, onSaveAs
                             {prompt.coverUrl
                                 // 示例图按原比例完整显示（不裁剪）：限最大高度，窄图居中、宽图不超出弹窗。
                                 ? <div className="flex justify-center overflow-hidden rounded-lg bg-stone-100 dark:bg-stone-900">
-                                    <img src={prompt.coverUrl} alt={prompt.title} className="max-h-[45vh] w-auto max-w-full rounded-lg object-contain" />
+                                    <img src={coverSrc || prompt.coverUrl} alt={prompt.title} className="max-h-[45vh] w-auto max-w-full rounded-lg object-contain"
+                                        onError={() => { if (proxyCover && proxyCover !== coverSrc) setCoverSrc(proxyCover); }} />
                                 </div>
                                 : <div className="grid h-48 w-full place-items-center rounded-lg bg-stone-100 text-stone-400 dark:bg-stone-900 dark:text-stone-600 sm:h-56"><FileText className="size-9" /></div>}
                             {prompt.referenceImageUrls.length > 1 && <div className="grid grid-cols-6 gap-2">
                                 {prompt.referenceImageUrls.filter((url) => url !== prompt.coverUrl).slice(0, 6).map((url) => (
-                                    <img key={url} src={url} alt="" className="aspect-square w-full rounded-md object-cover" loading="lazy" />
+                                    <img key={url} src={url} alt="" className="aspect-square w-full rounded-md object-cover" loading="lazy"
+                                        onError={(event) => {
+                                            const proxy = resolvePromptImageUrl(url);
+                                            if (proxy && event.currentTarget.getAttribute("src") !== proxy) event.currentTarget.src = proxy;
+                                        }} />
                                 ))}
                             </div>}
                         </div>

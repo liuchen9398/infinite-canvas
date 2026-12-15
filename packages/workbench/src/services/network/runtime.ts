@@ -23,3 +23,18 @@ export function initializeNetwork(adapter: NetworkAdapter) {
     if (network) throw new Error("NETWORK_ALREADY_INITIALIZED");
     network = adapter;
 }
+
+/**
+ * 素材封面走服务端代理：X/Twitter、GitHub raw 等图床在部分网络下直连会被掐断，
+ * 交给 NAS 服务端（已配置出口代理）转发并缓存。浏览器独立版没有该接口，保持原地址。
+ */
+export function resolvePromptImageUrl(url: string): string {
+    if (!url || !/^https?:\/\//i.test(url)) return url;
+    if (typeof window === "undefined" || !(window as Window & { __CANVAS_SERVER__?: boolean }).__CANVAS_SERVER__) return url;
+    try {
+        if (new URL(url).origin === window.location.origin) return url;
+    } catch {
+        return url;
+    }
+    return `/api/public/prompt-image?url=${encodeURIComponent(url)}`;
+}

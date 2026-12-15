@@ -18,6 +18,7 @@ import { mountUsage } from "./usage.js";
 import { mountAudit, writeAudit } from "./audit.js";
 import { createRegistrationService, mountRegistration } from "./registration.js";
 import { mountSite } from "./site.js";
+import { mountPromptImages } from "./prompt-images.js";
 import { checkLock, clearFailures, consumeWindow, failureCount, recordFailure } from "./rate-limit.js";
 import { createCaptcha, verifyCaptcha } from "./captcha.js";
 import { mountAccount } from "./account.js";
@@ -309,6 +310,8 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
             });
         }
     }
+    // 素材封面代理走公开接口：访客落地页也要能显示图，图床直连被掐时由 NAS 服务端转发。
+    mountPromptImages(app);
     // 只为需要业务数据的请求解析上下文，静态资源和登录接口不建实例。
     app.use((req, _res, next) => {
         if (!options?.contextFor) return next();

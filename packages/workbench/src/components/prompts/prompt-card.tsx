@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import { cn } from "@infinite-canvas/plugin-sdk/ui/utils";
 
+import { resolvePromptImageUrl } from "@workbench/services/network/runtime";
 import type { Prompt } from "@workbench/services/api/prompts";
 
 /** 外链封面可能很慢，超时后先给失败提示，图片仍留在 DOM 里，晚到也能自动恢复。 */
@@ -18,18 +19,35 @@ type PromptCardProps = {
 
 export function PromptCard({ item, onOpen, onCopy, onSave, compact = false }: PromptCardProps) {
     const [imageState, setImageState] = useState<"loading" | "loaded" | "failed">("loading");
+    const proxyUrl = resolvePromptImageUrl(item.coverUrl);
+    const [imageSrc, setImageSrc] = useState(item.coverUrl);
+    const [retriedThroughProxy, setRetriedThroughProxy] = useState(false);
+    useEffect(() => {
+        setImageSrc(item.coverUrl);
+        setRetriedThroughProxy(false);
+        setImageState("loading");
+    }, [item.coverUrl]);
+    const fallbackToProxy = () => {
+        if (retriedThroughProxy || !proxyUrl || proxyUrl === item.coverUrl) return false;
+        setImageSrc(proxyUrl);
+        setRetriedThroughProxy(true);
+        return true;
+    };
     useEffect(() => {
         if (!item.coverUrl || imageState !== "loading") return;
-        const timer = window.setTimeout(() => setImageState("failed"), COVER_LOAD_TIMEOUT_MS);
+        const timer = window.setTimeout(() => {
+            if (!fallbackToProxy()) setImageState("failed");
+        }, COVER_LOAD_TIMEOUT_MS);
         return () => window.clearTimeout(timer);
-    }, [item.coverUrl, imageState]);
+    }, [item.coverUrl, imageState, retriedThroughProxy, proxyUrl]);
     if (!compact) return (
         <article className="prompt-card group relative overflow-hidden rounded-lg">
             <button type="button" aria-label={item.title} className={cn("relative block w-full cursor-pointer text-left", item.coverUrl && imageState !== "loaded" && "aspect-[3/4]")} onClick={onOpen}>
                 {item.coverUrl ? <>
-                    <img src={item.coverUrl} alt={item.title}
+                    <img src={imageSrc} alt={item.title}
                         className={cn("block h-auto w-full transition-opacity duration-300", imageState !== "loaded" && "absolute inset-0 h-full w-full object-cover opacity-0")}
-                        loading="lazy" onLoad={() => setImageState("loaded")} onError={() => setImageState("failed")} />
+                        loading="lazy" onLoad={() => setImageState("loaded")}
+                        onError={() => { if (!fallbackToProxy()) setImageState("failed"); }} />
                     {imageState !== "loaded" && <span className="pointer-events-none absolute inset-0 grid place-items-center gap-1.5 bg-stone-100 p-4 text-stone-400 dark:bg-stone-900 dark:text-stone-500">
                         {imageState === "loading"
                             ? <><Loader2 aria-hidden className="size-5 animate-spin" /><span className="text-xs">加载中…</span></>

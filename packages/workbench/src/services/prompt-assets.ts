@@ -1,5 +1,6 @@
 import type { Prompt } from "./api/prompts";
 import { saveMediaAsset } from "./asset-upload";
+import { resolvePromptImageUrl } from "./network/runtime";
 import { flushAssetWrites, useAssetStore } from "@workbench/stores/use-asset-store";
 
 export type PromptAssetResult = { textId: string; imageId?: string; imageFailed: boolean };
@@ -28,7 +29,7 @@ async function savePromptAssetsOnce(item: Prompt, signal?: AbortSignal): Promise
         if (existingImage) imageId = existingImage.id;
         else {
             try {
-                imageId = await saveMediaAsset(item.coverUrl, "image", { title: item.title, source: item.category, metadata: { ...metadata, cover: true } }, signal);
+                imageId = await saveMediaAsset(resolvePromptImageUrl(item.coverUrl), "image", { title: item.title, source: item.category, metadata: { ...metadata, cover: true } }, signal);
             } catch (error) {
                 if (signal?.aborted) throw error;
                 console.error("[prompts] save cover image", error);

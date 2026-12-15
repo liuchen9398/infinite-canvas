@@ -10,6 +10,8 @@ import { startLocal } from "@infinite-canvas/workbench/startup/local";
 import { useAuthStore } from "@infinite-canvas/workbench/stores/use-auth-store";
 
 const root = document.getElementById("root")!;
+// 服务端部署：素材封面统一走 /api/public/prompt-image 代理，避免外链图床被网络掐断。
+(window as Window & { __CANVAS_SERVER__?: boolean }).__CANVAS_SERVER__ = true;
 // 登录页与主应用共用同一个 root：登录成功后只替换组件树，不再整页刷新，
 // 省掉一次 HTML 回源和整个 JS 包重新加载（经 Cloudflare 隧道时这一步要 1-2 秒）。
 const reactRoot = createRoot(root);
