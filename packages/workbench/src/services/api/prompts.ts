@@ -50,7 +50,21 @@ const cacheTtlMs = 1000 * 60 * 60;
 const refreshFailure = "提示词来源更新失败，请检查来源地址后重试。";
 const promptCacheStore = localforage.createInstance({ name: appDatabase, storeName: "prompt_cache" });
 const loadingSources = new Map<PromptSource, Promise<PromptSourceRefreshResult | null>>();
-let refreshQueue = Promise.resolve();
+// 首次进入需要拉取全部内置源（含上万条的大源），限制并发数量在提速和避免占满带宽之间取平衡。
+const MAX_CONCURRENT_REFRESHES = 3;
+let activeRefreshes = 0;
+const refreshWaiters: (() => void)[] = [];
+
+async function withRefreshSlot<T>(task: () => Promise<T>): Promise<T> {
+    if (activeRefreshes >= MAX_CONCURRENT_REFRESHES) await new Promise<void>((resolve) => refreshWaiters.push(resolve));
+    activeRefreshes++;
+    try {
+        return await task();
+    } finally {
+        activeRefreshes--;
+        refreshWaiters.shift()?.();
+    }
+}
 
 function enabledSources() {
     return usePromptSourceStore.getState().sources.filter((source) => source.enabled);
@@ -117,9 +131,8 @@ async function refreshSourceRecord(source: PromptSource): Promise<PromptSourceRe
 function getOrStartRefresh(source: PromptSource) {
     const current = loadingSources.get(source);
     if (current) return current;
-    // 手动刷新、定时刷新和缓存更新共用队列，为本地数据与画布连接留出通道。
-    const loading = refreshQueue.then(() => refreshSourceRecord(source)).finally(() => loadingSources.delete(source));
-    refreshQueue = loading.then(() => undefined, () => undefined);
+    // 手动刷新、定时刷新和缓存更新共用限流槽，避免一次性拉太多大文件挤占本地数据通道。
+    const loading = withRefreshSlot(() => refreshSourceRecord(source)).finally(() => loadingSources.delete(source));
     loadingSources.set(source, loading);
     return loading;
 }
@@ -222,9 +235,13 @@ function summarizeRefresh(completed: (PromptSourceRefreshResult | null)[]): Prom
 }
 
 function filterPrompts(items: Prompt[], options: { keyword: string; category: string; tags: string[] }) {
+    const wantedTags = options.tags.length ? options.tags.map((tag) => tag.toLowerCase()) : [];
     return items.filter((item) => {
         if (isActiveOption(options.category) && item.category !== options.category) return false;
-        if (options.tags.length && !options.tags.some((tag) => item.tags.includes(tag))) return false;
+        if (wantedTags.length) {
+            const itemTags = item.tags.map((tag) => tag.toLowerCase());
+            if (!wantedTags.some((tag) => itemTags.includes(tag))) return false;
+        }
         if (!options.keyword) return true;
         return [item.title, item.prompt, item.description, item.category, ...item.tags].join(" ").toLowerCase().includes(options.keyword);
     });

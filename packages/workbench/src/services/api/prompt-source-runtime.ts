@@ -23,7 +23,10 @@ export type RawPrompt = {
 type RunOptions = { signal?: AbortSignal };
 
 async function fetchSource(source: PromptSource, options?: RunOptions) {
-    const response = await fetch(resolveNetworkUrl(source.url), { cache: "no-store", signal: options?.signal });
+    const url = resolveNetworkUrl(source.url);
+    // 随应用发布的本地源走浏览器协商缓存，重复刷新时未变更只回 304，不重复传输整份 JSON。
+    const local = url.startsWith("/prompt-sources/");
+    const response = await fetch(url, { cache: local ? "no-cache" : "no-store", signal: options?.signal });
     if (!response.ok) throw new Error(`请求失败（${response.status}）`);
     return response.json();
 }
