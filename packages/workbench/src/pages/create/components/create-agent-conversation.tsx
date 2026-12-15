@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { ArrowDownLeft, ArrowUpRight, Brain, Database, Gauge, CheckCircle2, Circle, CircleDot, Sparkles } from "lucide-react";
 import { cn } from "@infinite-canvas/plugin-sdk/ui/utils";
 import type { CreateLog } from "@workbench/services/create/logs";
@@ -7,6 +7,7 @@ import type { AiConfig } from "@workbench/stores/use-config-store";
 import { CreateAgentGenerationCard } from "./create-agent-generation-card";
 import { readPlanSteps } from "../create-agent-plan";
 import { getAgentUsage } from "@workbench/lib/agent/agent-chat-usage";
+import { AgentChatImages } from "@workbench/components/agent/agent-chat-images";
 import { CreateEntry, type CreateEntryActions } from "./create-entry";
 import { Shimmer } from "@workbench/components/ai-elements/shimmer";
 import { Message, MessageContent, MessageResponse } from "@workbench/components/ai-elements/message";
@@ -66,6 +67,14 @@ export function CreateAgentConversation({ thread, logs, actions, running, agentM
     );
 }
 
+function AgentUserMessage({ item }: { item: Extract<CreateAgentItem, { role: "user" }> }) {
+    const activePreview = useRef<(() => void) | null>(null);
+    return <Message from="user" className="max-w-[85%]">
+        {item.images?.length ? <AgentChatImages images={item.images} activePreview={activePreview} /> : null}
+        {item.text ? <MessageContent className="whitespace-pre-wrap break-words text-[15px] leading-7">{item.text}</MessageContent> : null}
+    </Message>;
+}
+
 function AgentStatus({ label }: { label: string }) {
     return (
         <div role="status" aria-live="polite" className="text-sm text-muted-foreground">
@@ -82,7 +91,7 @@ function AgentItem({ item, logs, config, actions, onConfirmGeneration, onRejectG
     onConfirmGeneration: (item: Extract<CreateAgentItem, { role: "tool" }>, overrides: Partial<AiConfig>) => Promise<void>;
     onRejectGeneration: (item: Extract<CreateAgentItem, { role: "tool" }>) => void;
 }) {
-    if (item.role === "user") return <Message from="user" className="max-w-[85%]"><MessageContent className="whitespace-pre-wrap break-words text-[15px] leading-7">{item.text}</MessageContent></Message>;
+    if (item.role === "user") return <AgentUserMessage item={item} />;
     if (item.role === "error") return <p role="status" className="text-sm leading-6 text-muted-foreground">{item.text}</p>;
     if (item.role === "notice") return (
         <div className="rounded-lg border border-dashed px-3 py-2 text-xs leading-5 text-muted-foreground">

@@ -5,8 +5,10 @@ import type { ReferenceImage } from "@workbench/types/image";
 import { notifyCreateSessionsChanged } from "@workbench/lib/create-sessions-events";
 import type { CreateSession } from "@workbench/services/create/logs";
 
+export type CreateAgentImage = { storageKey: string; name: string; width: number; height: number; bytes: number; mimeType: string };
+
 export type CreateAgentItem =
-    | { id: string; role: "user"; text: string; createdAt: number }
+    | { id: string; role: "user"; text: string; images?: CreateAgentImage[]; createdAt: number }
     | { id: string; role: "assistant"; text: string; reasoning?: string; status: "running" | "done" | "failed"; usage?: AgentTokenUsage; createdAt: number }
     | { id: string; role: "tool"; toolName: string; input: unknown; output?: string; status: "running" | "waiting" | "generating" | "done" | "failed" | "rejected"; createdAt: number; logId?: string; references?: ReferenceImage[] }
     | { id: string; role: "notice"; text: string; usage?: AgentTokenUsage; createdAt: number }

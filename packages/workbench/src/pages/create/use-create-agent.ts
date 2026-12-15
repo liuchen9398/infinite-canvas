@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { nanoid } from "nanoid";
+import { formatChatImagePrompt } from "@infinite-canvas/shared/chat";
 import { channelWrites, getModelConfigIssue, resolveModelRequestConfig, type AiConfig } from "@workbench/stores/use-config-store";
 import { callScriptsReady } from "@workbench/stores/use-call-script-store";
 import type { AgentTokenUsage } from "@workbench/lib/agent/agent-chat-usage";
@@ -7,11 +8,31 @@ import { runModelCall } from "@workbench/services/api/model-plugin";
 import { hasToolCall, type ModelMessage } from "ai";
 import type { TextAgentResult } from "@workbench/services/api/text-agent";
 import type { ReferenceImage } from "@workbench/types/image";
-import { agentTitle, deleteAgentThread, readAgentThreads, saveAgentThread, type CreateAgentItem, type CreateAgentThread } from "@workbench/services/create/agent-logs";
+import { agentTitle, deleteAgentThread, readAgentThreads, saveAgentThread, type CreateAgentImage, type CreateAgentItem, type CreateAgentThread } from "@workbench/services/create/agent-logs";
 import { createAgentSystemPrompt, createCreateAgentTools } from "./create-agent-tools";
 
 type SendOptions = { references: ReferenceImage[] };
 type RunOptions = SendOptions & { visible?: boolean; notice?: string };
+
+/** 把本轮参考图转成用户消息附件：storageKey 指向已保存的图片，重进会话后仍可显示并随消息发给模型。 */
+function messageImagesOf(references: ReferenceImage[]): CreateAgentImage[] {
+    return references.flatMap((reference) => reference.storageKey ? [{
+        storageKey: reference.storageKey,
+        name: reference.name,
+        width: 0,
+        height: 0,
+        bytes: 0,
+        mimeType: reference.type || "image/png",
+    }] : []);
+}
+
+function userMessageContent(text: string, images: CreateAgentImage[]): ModelMessage["content"] {
+    if (!images.length) return text;
+    return [
+        { type: "text", text: formatChatImagePrompt(text, images) },
+        ...images.map((image) => ({ type: "file" as const, data: image.storageKey, mediaType: image.mimeType })),
+    ];
+}
 
 function usageOf(usage: { inputTokens?: number; outputTokens?: number; outputTokenDetails?: { reasoningTokens?: number }; inputTokenDetails?: { cacheReadTokens?: number } }): AgentTokenUsage {
     return {
@@ -80,11 +101,12 @@ export function useCreateAgent({ config, openConfigDialog }: {
         const text = prompt.trim();
         if (!text || runRef.current) return;
         const current = threadsRef.current.find((item) => item.id === sessionId);
+        const images = options.visible === false ? [] : messageImagesOf(options.references);
         const entry: CreateAgentItem = options.visible === false
             ? { id: nanoid(), role: "notice", text: options.notice || "继续执行后续步骤。", createdAt: Date.now() }
-            : { id: nanoid(), role: "user", text, createdAt: Date.now() };
+            : { id: nanoid(), role: "user", text, ...(images.length ? { images } : {}), createdAt: Date.now() };
         const items: CreateAgentItem[] = [...(current?.items ?? []), entry];
-        const messages: ModelMessage[] = [...(current?.messages ?? []), { role: "user", content: text }];
+        const messages: ModelMessage[] = [...(current?.messages ?? []), { role: "user", content: userMessageContent(text, images) }];
         const now = Date.now();
         const thread: CreateAgentThread = {
             id: sessionId,
