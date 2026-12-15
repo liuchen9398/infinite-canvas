@@ -11,6 +11,14 @@ export type NetworkAdapter = {
 
 export let network: NetworkAdapter;
 
+/**
+ * 未执行完整启动流程的场景（如未登录的落地页加载提示词源）network 还没初始化，
+ * 此时按原地址请求；初始化后仍走对应适配器的映射。
+ */
+export function resolveNetworkUrl(url: string, mode?: "sync"): string {
+    return network ? network.url(url, mode) : url;
+}
+
 export function initializeNetwork(adapter: NetworkAdapter) {
     if (network) throw new Error("NETWORK_ALREADY_INITIALIZED");
     network = adapter;

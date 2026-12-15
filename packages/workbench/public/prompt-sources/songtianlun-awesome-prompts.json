@@ -1,0 +1,1367 @@
+[
+ {
+  "id": "song-nb2-magazine-cover",
+  "title": "杂志封面文字",
+  "prompt": "一张光面杂志封面的照片。极简的蓝色封面上有巨大的粗体文字 “Nano Banana”。文字使用衬线字体，并占满画面。不要其他文字。文字前方是一位身穿利落极简连衣裙的人像，她俏皮地举着数字 2，这是视觉焦点。把期号和日期 “Feb 2026” 放在角落，并配上条码。杂志放在设计师商店里、一面橙色抹灰墙前的货架上。",
+  "description": "Nano Banana 2 官方示例：货架上的杂志封面，封面文字和人像同时出现。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb2-magazine-cover-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "text-rendering",
+   "editorial",
+   "product"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "text-to-image",
+  "imageModel": "nano-banana-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nbpro-london-isometric",
+  "title": "伦敦等距天气微缩",
+  "prompt": "呈现一个清晰的、45 度俯视等距微缩 3D 卡通伦敦场景，包含最有代表性的地标和建筑元素。使用柔和精致的纹理、写实的 PBR 材质，以及自然的光照和阴影。把当前天气直接融入城市环境，形成沉浸的氛围。构图干净极简，背景是柔和的纯色。顶部居中放置大号粗体标题 “London”，其下是醒目的天气图标，然后是小号日期和中号温度。所有文字居中、间距一致，可以轻微压住建筑顶部。",
+  "description": "Nano Banana Pro 官方示例：45 度俯视的伦敦微缩场景，带天气、日期和温度文字。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nbpro-london-isometric-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "3d",
+   "infographic",
+   "search-grounding",
+   "text-rendering"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "text-to-image",
+  "imageModel": "nano-banana-pro",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb2-quetzal-wallpaper",
+  "title": "检索接地的绿咬鹃壁纸",
+  "prompt": "用图像搜索查找凤尾绿咬鹃的准确图像。创作一张漂亮的 3:2 壁纸，画面是这只鸟，带有自上而下的自然渐变和极简构图。",
+  "description": "Nano Banana 2 官方示例：先用图像搜索核对凤尾绿咬鹃，再生成极简壁纸。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb2-quetzal-wallpaper-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "search-grounding",
+   "wildlife"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "text-to-image",
+  "imageModel": "nano-banana-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nbpro-banana-perfume",
+  "title": "标志贴合香水瓶",
+  "prompt": "把这个标志放到一则高端香蕉香味香水广告上。标志要完美融入瓶身。",
+  "description": "Nano Banana Pro 官方编辑示例：把提供的标志贴进香蕉香味香水广告。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nbpro-banana-perfume-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "product",
+   "logo",
+   "advertising"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "image-editing",
+  "imageModel": "nano-banana-pro",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nbpro-cafe-mixed-media",
+  "title": "同一咖啡馆的三种画法",
+  "prompt": "一张忙碌咖啡馆供应早餐的日常场景照片。前景是一位蓝发动漫男子，其中一个人是铅笔素描，另一个是黏土动画人物。",
+  "description": "Nano Banana Pro 官方示例：同一早餐咖啡馆里同时出现动漫、铅笔素描和黏土动画人物。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nbpro-cafe-mixed-media-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "style-transfer",
+   "photography"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "text-to-image",
+  "imageModel": "nano-banana-pro",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nbpro-launch-article",
+  "title": "先检索再拍杂志内页",
+  "prompt": "用搜索了解 Gemini 3 Flash 发布后的反响。用这些信息写一篇带小标题的短文。把这篇文章做成设计向光面杂志中的一页，并返回这页的照片。照片是单独折起的一页，展示关于 Gemini 3 Flash 的文章。有一张主图。标题使用衬线字体。",
+  "description": "Nano Banana Pro 官方示例：检索产品发布反响，写成短文，再拍成折起的光面杂志内页。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nbpro-launch-article-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "search-grounding",
+   "text-rendering",
+   "editorial"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "text-to-image",
+  "imageModel": "nano-banana-pro",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nbpro-dog-icon",
+  "title": "可触摸的 3D 小狗图标",
+  "prompt": "一个代表可爱小狗的图标。背景为白色。图标采用彩色、有触感的 3D 风格。不要文字。",
+  "description": "Nano Banana Pro 官方图标示例：一只可爱的狗，彩色立体，白底，无文字。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nbpro-dog-icon-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "3d",
+   "icon"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "text-to-image",
+  "imageModel": "nano-banana-pro",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb2-isometric-garden",
+  "title": "等距花园照片",
+  "prompt": "做一张完全等距的照片。它不是微缩模型，而是一张碰巧完全等距的实拍照片。照片内容是一座漂亮的现代花园。有一个巨大的、呈数字 2 形状的泳池，以及文字：Nano Banana 2。",
+  "description": "Nano Banana 2 官方示例：一张恰好完全等距的实拍花园，泳池呈数字 2 的形状。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb2-isometric-garden-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "text-rendering",
+   "photography"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "text-to-image",
+  "imageModel": "nano-banana-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-photosynthesis",
+  "title": "把光合作用做成食谱",
+  "prompt": "创作一张色彩鲜明的信息图，把光合作用解释成植物最喜欢的食物的食谱。展示“原料”（阳光、水、二氧化碳）和“成品”（糖/能量）。风格像一本彩色儿童食谱中的一页，适合四年级学生。",
+  "description": "Nano Banana 2.1 官方信息图：用儿童食谱的方式解释光合作用。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-photosynthesis-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "infographic",
+   "education",
+   "text-rendering"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "text-to-image",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-photosynthesis-es",
+  "title": "把信息图译成西班牙语",
+  "prompt": "把这张信息图改成西班牙语。不要改变图像中的任何其他元素。",
+  "description": "官方后续编辑：只把光合作用信息图的语言改成西班牙语。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-photosynthesis-es-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-photosynthesis-es-input.webp"
+  ],
+  "tags": [
+   "localization",
+   "editing",
+   "text-rendering"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "image-editing",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-office-faces",
+  "title": "办公室搞怪合影",
+  "prompt": "一张这些人的办公室合影，他们正在做鬼脸。",
+  "description": "官方多参考图示例：把提供的几个人合成一张办公室合影，大家都在做鬼脸。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-office-faces-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "reference-image",
+   "portrait"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "image-editing",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-sf-weather",
+  "title": "旧金山五日穿衣图",
+  "prompt": "把旧金山未来 5 天的当前天气预报画成一张干净、现代的天气图。再加上每天我该穿什么的视觉说明。",
+  "description": "官方检索接地示例：现代风格的旧金山五日预报，并标出每天该穿什么。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-sf-weather-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "search-grounding",
+   "infographic"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "text-to-image",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-video-poster",
+  "title": "由视频生成海报",
+  "prompt": "生成一张海报图像，抓住这段视频的关键主题。",
+  "description": "官方视频生图示例。文档中的参考视频是与这条提示一起传入的 YouTube 链接。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-video-poster-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "video",
+   "poster"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "video-to-image",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-butterfly-sketch",
+  "title": "达芬奇式蝴蝶解剖",
+  "prompt": "达芬奇风格的解剖素描：一只被解剖的帝王蝶。在有纹理的羊皮纸上详细画出头部、翅膀和腿，并用英文作注。",
+  "description": "官方高分辨率示例：羊皮纸上的帝王蝶解剖研究，附英文笔记。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-butterfly-sketch-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "education",
+   "illustration",
+   "text-rendering"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "text-to-image",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-red-panda-sticker",
+  "title": "可爱小熊猫贴纸",
+  "prompt": "一张可爱风格贴纸：一只快乐的小熊猫戴着小小的竹叶帽，正在嚼一片绿竹叶。设计有粗而干净的轮廓、简单的赛璐珞上色和鲜艳配色。背景必须是白色。",
+  "description": "官方贴纸公式的填空示例：主体、动作、线条、上色、配色和白底。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-red-panda-sticker-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "illustration",
+   "sticker"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "text-to-image",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-daily-grind-logo",
+  "title": "The Daily Grind 标志",
+  "prompt": "为一间名为 “The Daily Grind” 的咖啡馆设计一个现代极简标志。文字使用干净、粗体、无衬线字体。配色为黑白。把标志放进圆形。用一种巧妙的方式使用咖啡豆。",
+  "description": "官方标志示例：店名、字体、黑白两色、圆形锁定，以及咖啡豆的巧思。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-daily-grind-logo-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "logo",
+   "text-rendering"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "text-to-image",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-ceramic-mug",
+  "title": "三点布光的哑光黑杯",
+  "prompt": "一张高分辨率、影棚布光的产品照片：一只极简哑光黑陶瓷咖啡杯，放在抛光混凝土台面上。灯光是三点柔光箱，用来制造柔和的漫射高光并消除硬阴影。机位是略微抬高的 45 度，以展示干净的线条。超写实，咖啡升起的蒸汽清晰对焦。方形画面。",
+  "description": "官方产品摄影示例：材质、台面、布光、机位，以及清晰的蒸汽。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-ceramic-mug-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "product",
+   "photography"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "text-to-image",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-maple-leaf",
+  "title": "枫叶与留白",
+  "prompt": "极简构图：一片精致的红枫叶位于画面右下角。背景是大片空的米白色，留出明显的负空间给文字。柔和漫射光来自左上方。方形画面。",
+  "description": "官方极简构图示例：单一主体、明确的角落，以及留给后期文字的空白。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-maple-leaf-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "photography",
+   "minimal"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "text-to-image",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-noir-comic",
+  "title": "三格黑色漫画",
+  "prompt": "做一套 3 格漫画，采用粗砺的黑色电影画风和高对比黑白油墨。把这个角色放进一个幽默场景。",
+  "description": "官方连环画示例。公开提示词保留了原文拼写 “humurous”。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-noir-comic-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-noir-comic-input.webp"
+  ],
+  "tags": [
+   "comic",
+   "reference-image"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "image-editing",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-arsenal-score",
+  "title": "检索接地的比赛图",
+  "prompt": "做一张简单但有风格的图，内容是昨晚阿森纳的欧冠比赛。",
+  "description": "官方搜索工具示例：一张简单的比赛图。Python 示例里的 Champion's 带撇号，此处保持原文。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-arsenal-score-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "search-grounding",
+   "infographic",
+   "text-rendering"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "text-to-image",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-cat-wizard-hat",
+  "title": "给猫加上针织巫师帽",
+  "prompt": "使用我提供的猫的照片，请在它头上加一顶小小的针织巫师帽。让帽子看起来戴得很舒服，不会掉下来。",
+  "description": "官方“添加元素”编辑。可运行示例要求帽子戴得舒服、不会掉下来。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-cat-wizard-hat-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-cat-wizard-hat-input.webp"
+  ],
+  "tags": [
+   "editing",
+   "reference-image"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "image-editing",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-chesterfield-sofa",
+  "title": "只换掉沙发",
+  "prompt": "使用提供的客厅照片，只把蓝色沙发换成复古的棕色皮革切斯特菲尔德沙发。房间的其余部分保持不变，包括沙发上的靠垫和光线。",
+  "description": "官方局部编辑：蓝色沙发换成棕色皮革切斯特菲尔德，靠垫和光线保持不变。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-chesterfield-sofa-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-chesterfield-sofa-input.webp"
+  ],
+  "tags": [
+   "editing",
+   "product"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "image-editing",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-vangogh-street",
+  "title": "夜街变成星月夜",
+  "prompt": "把提供的现代城市夜街照片转换成文森特·梵高《星月夜》的艺术风格。保留建筑和车辆的原始构图，但用旋涡状的厚涂笔触，以及深蓝与亮黄的戏剧性配色来绘制所有元素。",
+  "description": "官方风格迁移：保留街道布局，用蓝黄厚涂旋涡重绘。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-vangogh-street-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-vangogh-street-input.webp"
+  ],
+  "tags": [
+   "style-transfer",
+   "editing"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "image-editing",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-floral-tryon",
+  "title": "让模特穿上碎花裙",
+  "prompt": "创作一张专业的电商时尚照片。从第一张图取出蓝色碎花连衣裙，让第二张图中的女性穿上它。生成一张写实的全身照，光线和阴影要调整到与户外环境一致。",
+  "description": "官方双图合成：户外电商时尚全身照。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-floral-tryon-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-floral-tryon-input.webp"
+  ],
+  "tags": [
+   "fashion",
+   "reference-image",
+   "product"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "image-editing",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-logo-on-shirt",
+  "title": "把标志印到 T 恤上",
+  "prompt": "使用第一张图：棕色头发、蓝色眼睛、表情中性的女性。把第二张图中的标志加到她的黑色 T 恤上。确保她的脸和五官完全不变。标志要看起来自然地印在布料上，并顺着衣服的褶皱。",
+  "description": "官方身份保持编辑：面部不变，第二张图的标志顺着 T 恤褶皱贴合。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-logo-on-shirt-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-logo-on-shirt-input.webp"
+  ],
+  "tags": [
+   "editing",
+   "logo",
+   "fashion"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "image-editing",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-car-sketch",
+  "title": "铅笔跑车变成展厅照片",
+  "prompt": "把这张未来汽车的粗略铅笔草图变成展厅里成品概念车的精修照片。保留草图中流畅的线条和低矮车身，但加上金属蓝漆和霓虹轮圈灯光。",
+  "description": "官方草图转照片示例：保留低矮流畅的线条，加上金属蓝漆和霓虹轮圈。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-car-sketch-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-car-sketch-input.webp"
+  ],
+  "tags": [
+   "editing",
+   "product",
+   "3d"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "image-editing",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-nb21-profile-right",
+  "title": "同一人，右侧面",
+  "prompt": "这个男人的影棚人像，白色背景，右侧面。",
+  "description": "官方角色一致性转面示例。来源页还有一张正面结果，但没有单独的提示词，因此未收录。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-profile-right-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/nb21-profile-right-input.webp"
+  ],
+  "tags": [
+   "portrait",
+   "reference-image"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "Google",
+  "sourceUrl": "https://ai.google.dev/gemini-api/docs/image-generation",
+  "imageMode": "image-editing",
+  "imageModel": "nano-banana-2.1",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-coffee-infographic",
+  "title": "全自动咖啡机流程",
+  "prompt": "创作一张详细信息图，说明一台类似 Jura 的全自动咖啡机如何工作、物料如何流动。\n从豆仓，到研磨，到称重、水箱、锅炉等。\n我希望从技术和视觉上理解这个流程。",
+  "description": "OpenAI Cookbook 示例：从豆仓到锅炉的技术信息图。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-coffee-infographic-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "infographic",
+   "product",
+   "education"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-coffee-spanish",
+  "title": "翻译咖啡机图解",
+  "prompt": "把信息图中的文字翻译成西班牙语。不要改变图像的任何其他方面。",
+  "description": "OpenAI 编辑示例：把咖啡机信息图本地化为西班牙语，不重新设计。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-coffee-spanish-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-coffee-spanish-input.webp"
+  ],
+  "tags": [
+   "localization",
+   "editing",
+   "text-rendering"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "image-editing",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-sailor-portrait",
+  "title": "船上未摆拍的水手",
+  "prompt": "创作一张写实的抓拍照片：一位年长水手站在小渔船上。\n他的皮肤饱经风霜，皱纹、毛孔和日晒纹理可见，手臂上有几处褪色的传统水手纹身。\n他平静地整理渔网，狗坐在附近的甲板上。像 35mm 胶片照片，平视中近景，50mm 镜头。\n柔和的海岸日光，浅景深，细腻胶片颗粒，自然色彩。\n画面应诚实、未摆拍，有真实皮肤纹理、磨损的材料和日常细节。不要美化，不要重度修图。",
+  "description": "OpenAI 写实示例：风化的皮肤、一只狗、35mm 摄影语言，以及不要美颜。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-sailor-portrait-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "portrait",
+   "photoreal"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-woodstock",
+  "title": "1969 年 8 月 16 日的贝塞尔",
+  "prompt": "创作一张写实的户外人群场景：1969 年 8 月 16 日，纽约州贝塞尔。\n照片级真实，服装、场面和环境都要符合那个年代。",
+  "description": "OpenAI 世界知识示例。提示词没有写出伍德斯托克，只给了地点和日期。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-woodstock-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "photoreal",
+   "world-knowledge"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-field-flour-logo",
+  "title": "Field & Flour 烘焙标志",
+  "prompt": "为一家名为 Field & Flour 的本地烘焙店创作原创、不侵权的标志。\n标志应温暖、简单、经典。使用干净的矢量感形状、有力的轮廓和平衡的负空间。\n宁简勿繁，以便在小尺寸和大尺寸都清晰。扁平设计，笔画极少，除非必要否则不要渐变。\n完全透明的背景。交付一个居中的标志，留出充足边距，alpha 边缘干净，不要实底、场景、棋盘格或水印。",
+  "description": "OpenAI 标志示例：原创烘焙品牌，透明背景。Cookbook 保存了四个变体，本案例使用第一张。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-field-flour-logo-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "logo",
+   "text-rendering"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-thread-ad",
+  "title": "Thread 街头服饰广告",
+  "prompt": "给一个叫 Thread 的品牌做一张有文化感的酷广告 / 时尚照片。\n它是一个年轻的街头品牌。广告里一群朋友聚在一起，标语是 “Yours to Create.”\n让它像一张面向年轻街头服饰受众的精致战役图：时髦、当代、有活力、有品味。\n使用干净的构图、明确的色彩方向、自然的姿势，以及高端时尚摄影的线索。\n标语只渲染一次，清晰可读，并融入广告版式。\n不要额外文字、水印或无关标志。",
+  "description": "OpenAI 广告示例，按创意简报来写，标语只出现一次并加引号。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-thread-ad-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "advertising",
+   "fashion",
+   "text-rendering"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-pet-comic",
+  "title": "四格宠物短漫画",
+  "prompt": "创作一条竖向四格等大的短漫画。\n第 1 格：主人从前门离开。宠物被框在他们身后的窗户里，在玻璃上显得很小，眼睛睁大，爪子高高贴着，房子突然安静。\n第 2 格：门咔哒关上。寂静被打破。宠物慢慢转向空房子，姿态改变，眼神因为可能性而锐利。\n第 3 格：房子变了样。宠物摊在沙发上，像房子的主人，旁边有碎屑，阳光像聚光灯一样切过房间。\n第 4 格：门开了。宠物端正地坐在入口，警觉而镇定，好像什么都没发生。",
+  "description": "OpenAI 故事转漫画示例：四格等大，每格一个动作。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-pet-comic-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "comic",
+   "storyboard"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-farmers-ui",
+  "title": "手机里的农贸市场应用",
+  "prompt": "为一个本地农贸市场创作真实的移动应用界面样机。\n展示今天的市场：简单的顶栏，带小照片和品类的短摊主列表，一小块“今日特价”，以及地点和营业时间。\n设计要实用、好用。白底，轻微的自然强调色，清晰的字体，装饰极少。\n它应该看起来像一个真实、设计良好、漂亮的小型本地市场应用。\n把界面样机放进 iPhone 外框。",
+  "description": "OpenAI 界面示例：iPhone 框里一个实用的市场应用。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-farmers-ui-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "ui",
+   "product"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-cellular-respiration",
+  "title": "细胞呼吸讲义",
+  "prompt": "为高中生创作一张简单的生物图，标题为 “Cellular Respiration at a Glance”。\n\n展示葡萄糖如何在细胞内变成能量。包含糖酵解、克雷布斯循环和电子传递链。\n用箭头连接步骤，并标注主要分子：glucose、pyruvate、ATP、NADH、FADH2、CO2、O2 和 H2O。\n让它像一张干净的课堂讲义或幻灯片，白底、简单图标、清晰标签、易读文字。\n\n避免过小的文字、额外装饰，或任何让图解难懂的东西。",
+  "description": "OpenAI 课堂图解，指定了标题和必须标注的分子。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-cellular-respiration-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "education",
+   "infographic",
+   "text-rendering"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-market-slide",
+  "title": "A 轮市场规模幻灯片",
+  "prompt": "创作一张路演幻灯片，标题为 **“Market Opportunity”**，感觉像一家 YC 背景初创公司真实的 A 轮融资页。\n\n使用干净的白底、类似 Inter 的现代无衬线字体，以及清爽的极简版式。幻灯片应包含：\n\n* 蓝灰低饱和的 TAM/SAM/SOM 同心圆\n* 具体、可信的市场规模数字：\n\n  * **TAM:** $42B\n  * **SAM:** $8.7B\n  * **SOM:** $340M\n* 下方一张干净的柱状图，展示 **2021 到 2026** 的市场增长，趋势轻微向上\n* 小脚注：**“AGI Research, 2024”** 和 **“Internal analysis”**\n* 右下角一个公司标志占位\n\n设计应像真正融到钱的演示文稿：文字高度可读，数据层级清楚，间距讲究，视觉语言是专业的创业公司风格。\n\n避免剪贴画、图库照片、渐变、阴影、装饰元素，或任何显得通用或过度设计的东西。",
+  "description": "OpenAI 幻灯片示例：提示词里写明 TAM/SAM/SOM 数字、柱状图和脚注。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-market-slide-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "infographic",
+   "ui",
+   "text-rendering"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-pixel-motorcycle",
+  "title": "像素风格，新主体",
+  "prompt": "使用输入图像的同一种风格，在白色背景上生成一个骑摩托车的人。",
+  "description": "OpenAI 风格迁移：保留输入图的风格，在白底上画一个骑摩托车的人。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-pixel-motorcycle-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-pixel-motorcycle-input.webp"
+  ],
+  "tags": [
+   "style-transfer",
+   "editing"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "image-editing",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-virtual-tryon",
+  "title": "锁住人，只换衣服",
+  "prompt": "编辑图像，用提供的服装图片给这位女性穿衣服。不要以任何方式改变她的脸、五官、肤色、体型、姿势或身份。保持她的相貌、表情、发型和比例完全一致。只替换服装，让衣服自然贴合她现有的姿势和身体几何，并有真实的面料表现。让光线、阴影和色温与原照片一致，使服装看起来是真实穿上的，而不是贴上去的。不要改变背景、机位、取景或画质，也不要添加配饰、文字、标志或水印。",
+  "description": "OpenAI 虚拟试穿。Cookbook 附上人像和服装参考；此卡片展示结果。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-virtual-tryon-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "fashion",
+   "editing",
+   "reference-image"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "image-editing",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-sketch-valley",
+  "title": "素描变成照片",
+  "prompt": "把这张素描变成一张写实照片。\n保留完全相同的布局、比例和透视。\n选择与素描意图一致的真实材质和光线。\n不要添加新元素或文字。",
+  "description": "OpenAI 草图渲染，必须保留布局、比例和透视。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-sketch-valley-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-sketch-valley-input.webp"
+  ],
+  "tags": [
+   "editing",
+   "photoreal"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "image-editing",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-shampoo-cutout",
+  "title": "把产品抠到透明底",
+  "prompt": "从输入图像中提取产品，并把它隔离在完全透明的背景上。\n输出：居中的产品，轮廓清晰，没有光晕或溢边。\n精确保留产品几何和标签可读性。\n只做轻微修整。不要添加实底、棋盘格、场景或阴影。\n不要重绘产品；去掉背景并保留干净的 alpha 透明。",
+  "description": "OpenAI 产品提取。标签和几何保持，背景去掉。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-shampoo-cutout-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-shampoo-cutout-input.webp"
+  ],
+  "tags": [
+   "product",
+   "editing"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "image-editing",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-shampoo-billboard",
+  "title": "日落广告牌上的原句",
+  "prompt": "创作一张写实的广告牌样机：日落时的公路场景中出现这瓶洗发水。\n广告牌文字（精确、逐字、不要额外字符）：\n“Fresh and clean”\n字体：粗体无衬线，高对比，居中，字距干净。\n确保文字只出现一次并且完全可读。\n不要水印，不要标志。",
+  "description": "OpenAI 营销编辑。广告牌上唯一允许的文字是引号里的那一句。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-shampoo-billboard-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "advertising",
+   "text-rendering",
+   "product"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "image-editing",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-billboard-winter",
+  "title": "同一块广告牌，冬夜",
+  "prompt": "让它看起来像一个下雪的冬日傍晚。",
+  "description": "OpenAI 光线编辑。只改变季节和时段。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-billboard-winter-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-billboard-winter-input.webp"
+  ],
+  "tags": [
+   "editing",
+   "lighting"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "image-editing",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-remove-flower",
+  "title": "去掉花，其余不动",
+  "prompt": "去掉这个男人手里的花。不要改变其他任何东西。",
+  "description": "OpenAI 物体移除示例。Cookbook 中的输入文件是 man_with_blue_hat.png。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-remove-flower-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-remove-flower-input.webp"
+  ],
+  "tags": [
+   "editing"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "image-editing",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-yosemite-bear",
+  "title": "把她放进优胜美地营地",
+  "prompt": "生成一个高度写实的动作场景：这个人正在逃离一只正在袭击营地的、写实的大棕熊。图像应像某人可能拍到的真实照片，而不是过度增强的电影海报。\n她位于画面中央，但看向镜头之外，穿着户外露营服装，脸上有尘土，衣服有撕裂。她明显害怕，但专注于逃跑，熊在她身后破坏营地。\n营地在优胜美地国家公园，自然细节可信。时间是黄昏，自然光和真实色彩。一切应接地、真实、不风格化，像被真实瞬间捕捉。避免电影布光、戏剧性调色或风格化构图。",
+  "description": "OpenAI 人物入景编辑。参考图是 woman_in_museum.png；提示词要求一张不风格化的照片。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-yosemite-bear-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "photoreal",
+   "reference-image",
+   "portrait"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "image-editing",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-dog-composite",
+  "title": "把狗放进她的照片",
+  "prompt": "把第二张图中的狗放进第一张图的场景里，就在女人身边，使用相同的光线、构图和背景。不要改变其他任何东西。",
+  "description": "OpenAI 双图合成。第二张图里的狗站到第一张图的女人身边。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-dog-composite-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "editing",
+   "reference-image"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "image-editing",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-kitchen-chairs",
+  "title": "只换掉白色椅子",
+  "prompt": "在这张房间照片里，只把白色的换成木制椅子。\n保留机位、房间光线、地面阴影和周围物体。\n图像的所有其他方面保持不变。\n接触阴影和织物纹理要写实。",
+  "description": "OpenAI 室内替换。Cookbook 提示词原文是 “replace ONLY white with chairs made of wood.”",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-kitchen-chairs-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-kitchen-chairs-input.webp"
+  ],
+  "tags": [
+   "editing",
+   "product"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "image-editing",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-christmas-card",
+  "title": "只有一句话的节日卡",
+  "prompt": "创作一张圣诞节日卡插画。\n\n场景：\n温馨的圣诞场景，一只旧泰迪熊坐在纪念品盒子里，毛发略有磨损，有柔软的缝补，放在窗边，窗外下雪。场景暗示孩子已经长大，但记忆还在。\n\n情绪：\n温暖、怀旧、温柔、有感情。\n\n风格：\n高端节日卡摄影，柔和的电影光，真实纹理，浅景深，得体的光斑，适合印刷的构图。\n\n约束：\n- 仅原创画面\n- 不要商标\n- 不要水印\n- 不要标志\n\n卡片上只包含这句文字（逐字）：\n“Merry Christmas — some memories never fade.”",
+  "description": "OpenAI 节日卡示例。唯一允许的文字是引号中的那一句。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-christmas-card-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "product",
+   "text-rendering",
+   "photography"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-toy-airplane",
+  "title": "吸塑包装的玩具飞机",
+  "prompt": "创作一个收藏级可动玩具：复古风格的玩具螺旋桨飞机，圆润的机翼，机头有正在旋转的螺旋桨，漆边略有磨损，经典的童年比例，作为怀旧节日收藏品，放在吸塑包装里。\n\n概念：\n受孩子们冬天玩的简单玩具飞机启发的怀旧节日收藏品。\n唤起温暖、想象和童年的惊奇。\n\n风格：\n高端玩具摄影，真实的塑料和喷漆金属纹理，影棚光，浅景深，标签印刷锐利，高端零售陈列。\n\n约束：\n- 仅原创设计\n- 不要商标\n- 不要水印\n- 不要标志\n\n包装上只包含这句文字（逐字）：\n“Christmas Memories Edition”",
+  "description": "OpenAI 收藏品示例：原创螺旋桨飞机，包装上只有一行字。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-toy-airplane-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "3d",
+   "product",
+   "text-rendering"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-forest-hero",
+  "title": "森林主角的定妆",
+  "prompt": "创作一张儿童书插画，介绍主角。\n\n角色：\n一个年轻的绘本式英雄，灵感来自小小的森林侠客，穿着简单的绿色连帽短袍、柔软的棕色靴子，以及一个小腰包。角色表情善良，眼睛温和，勇敢但温暖。携带一把小木弓，只用于帮助，从不伤害。\n\n主题：\n这个角色保护和拯救松鼠、鸟和兔子这样的小森林动物。\n\n风格：\n儿童书插画，手绘水彩感，柔和轮廓，温暖的大地色，奇幻而友好。适合绘本的比例（头稍大，表情丰富）。\n\n约束：\n- 原创角色（不要版权角色）\n- 不要文字\n- 不要水印\n- 朴素的森林背景，以便清楚地展示角色",
+  "description": "OpenAI 儿童书角色定妆。角色是原创的，画面没有文字。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-forest-hero-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "illustration",
+   "character"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-forest-sequel",
+  "title": "同一个英雄，下一页",
+  "prompt": "用同一个角色继续这本儿童书。\n\n场景：\n同一个年轻的森林英雄正在冬季风暴后，轻轻帮助一只受惊的松鼠离开倒下的树。角色跪在松鼠旁边，给予安慰。\n\n角色一致性：\n- 同一件绿色连帽短袍\n- 相同的五官、比例和配色\n- 相同的温和、英勇性格\n\n风格：\n儿童书水彩插画，柔和光线，下雪的森林，温暖安慰的情绪。\n\n约束：\n- 不要重新设计角色\n- 不要文字\n- 不要水印",
+  "description": "OpenAI 续页编辑。第一张插画是参考，提示词禁止重新设计角色。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-forest-sequel-output.webp",
+  "referenceImageUrls": [
+   "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-forest-sequel-input.webp"
+  ],
+  "tags": [
+   "illustration",
+   "character",
+   "editing"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide",
+  "imageMode": "image-editing",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-amber-parfum",
+  "title": "蜜琥珀香水的透明底",
+  "prompt": "一只有雕塑感、厚实、清澈的蜜琥珀色多面玻璃淡香水瓶，修长的矩形瓶身，肩部柔和圆润，厚重的透明水晶瓶盖；一条小巧轻薄的象牙色欧根纱丝带松松系在拉丝黄铜瓶颈上，一端半透明、轻盈的尾梢自然飘起；可见金色香液，以及真实而漂亮的玻璃折射。一件来自 STILLROOM 的单品。STILLROOM 是一家克制的奢华植物家居香氛工坊：手工的暖琥珀与蜜色吹制玻璃，含蓄的拉丝黄铜配件，天然象牙色棉绳，安静的日式与斯堪的纳维亚式克制，暖色侧光的编辑级棚拍，照片级微细节，无可挑剔的高端广告品质。整个物体完整可见，并在四周留出充裕空白。保留每一处自然的透明、折射、半透明层次和精细的材质边缘。输出为真正完全透明 alpha 上的孤立物体；不要背景、不要矩形底、不要底座、不要投影、不要可读文字、不要标签文字、不要水印。",
+  "description": "OpenAI 活动产品图。多面瓶身、轻薄丝带和玻璃折射直接带真实 alpha 通道。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-amber-parfum-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "product",
+   "transparent",
+   "photography"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/transparent-image-assets-for-campaigns-and-presentations",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-reed-diffuser",
+  "title": "香薰藤条与蒲苇须",
+  "prompt": "一只低矮圆润的烟熏琥珀色半透明玻璃家居香薰容器，内盛温暖的金色香油，上方是五支自然散开的极细金发色藤条，以及一根格外纤细、羽毛般的干蒲苇茎，细如发丝的须向外伸展；玻璃与植物纤维都要真实、透明。一件来自 STILLROOM 的单品。STILLROOM 是一家克制的奢华植物家居香氛工坊：手工的暖琥珀与蜜色吹制玻璃，含蓄的拉丝黄铜配件，天然象牙色棉绳，安静的日式与斯堪的纳维亚式克制，暖色侧光的编辑级棚拍，照片级微细节，无可挑剔的高端广告品质。整个物体完整可见，并在四周留出充裕空白。保留每一处自然的透明、折射、半透明层次和精细的材质边缘。输出为真正完全透明 alpha 上的孤立物体；不要背景、不要矩形底、不要底座、不要投影、不要可读文字、不要标签文字、不要水印。",
+  "description": "OpenAI 活动产品图。细藤条和发丝般的蒲苇留在 alpha 里，而不是被剪掉。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-reed-diffuser-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "product",
+   "transparent",
+   "photography"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/transparent-image-assets-for-campaigns-and-presentations",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-revenue-chart",
+  "title": "海军蓝幻灯片上的营收柱",
+  "prompt": "为深海军蓝的 PowerPoint 幻灯片创作一张精致的企业柱状图，背景必须是真正透明的。恰好使用四根递增的柱，数值如下：Q1 = $42M，Q2 = $51M，Q3 = $63M，Q4 = $78M。柱的颜色依次为钴蓝色、亮蓝色、电光青蓝色和绿松石色。每根柱下方加上白色的季度标签，上方加上白色的金额标签。加上一支含蓄的绿松石色上升趋势箭头。绘图区、网格以及柱与柱之间的空隙保持透明。不要添加背景、填充面板、边框、标题或卡片。",
+  "description": "OpenAI 演示图表。白色标签和四根递增的柱落在透明绘图区上，供深海军蓝幻灯片使用。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-revenue-chart-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "infographic",
+   "transparent",
+   "text-rendering"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/transparent-image-assets-for-campaigns-and-presentations",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-design-app-icon",
+  "title": "折纸鸟应用图标",
+  "prompt": "创作一枚高端的圆角方形应用图标，图案是一只抽象的折纸鸟，配色为钴蓝色、薰衣草色和桃色。圆角图标方块以外的一切保持透明。不要文字、水印、阴影或背景。",
+  "description": "OpenAI 模板素材。只有圆角图标方块是不透明的，方块以外保持透明。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-design-app-icon-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "ui",
+   "transparent",
+   "icon"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/transparent-image-assets-for-campaigns-and-presentations",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-design-sticker",
+  "title": "草莓模切贴纸",
+  "prompt": "创作一张插画风格的草莓角色贴纸：饱满的珊瑚红果实、鼠尾草绿的叶子，以及一圈贴合的奶油色模切边。贴纸边框以外的一切保持透明。不要文字、水印、阴影或背景。",
+  "description": "OpenAI 模板素材。奶油色模切边就是贴纸边缘，边框以外是 alpha。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-design-sticker-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "illustration",
+   "sticker",
+   "transparent"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/transparent-image-assets-for-campaigns-and-presentations",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-merchandise-design",
+  "title": "丝网印圆形，空隙透明",
+  "prompt": "创作一幅高端、以户外为灵感的服饰插画：琥珀色的落日、石板蓝的山脉、常绿的松树、淡绿松石色的河流，以及小朵珊瑚红野花。把这些元素排成有机、紧凑的圆形构图，带一点丝网印刷的质感。图形周围以及图形元素之间的空隙保持透明。不要文字、外框徽章、白色矩形、服装或背景。",
+  "description": "OpenAI 印花图案。山、松和河流排成紧凑圆形，元素之间的空隙是透明的。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-merchandise-design-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "illustration",
+   "transparent",
+   "product"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/transparent-image-assets-for-campaigns-and-presentations",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-gpt2-blank-tshirt",
+  "title": "象牙色空白圆领衫",
+  "prompt": "创作一件照片级的高端中性象牙色圆领 T 恤，完全平铺、正面朝前、居中。胸口完全留白，以便放置印花，服装轮廓以外的一切保持透明。不要人物、衣架、人台、标志、图案、阴影或背景。",
+  "description": "OpenAI 服装底图。象牙色 T 恤平铺、正面、胸口留白，另一张印花可以叠在胸口。",
+  "coverUrl": "https://raw.githubusercontent.com/songtianlun/awesome-prompts/main/docs/images/cases/gpt2-blank-tshirt-output.webp",
+  "referenceImageUrls": [],
+  "tags": [
+   "product",
+   "transparent",
+   "fashion"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/multimodal/transparent-image-assets-for-campaigns-and-presentations",
+  "imageMode": "text-to-image",
+  "imageModel": "gpt-image-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-sora2-turn-and-smile",
+  "title": "她转身、微笑、离开",
+  "prompt": "她转过身来微笑，然后慢慢走出画面。",
+  "description": "Sora 2 图像输入示例。静帧是第一帧，提示词只写动作。",
+  "coverUrl": "https://cdn.openai.com/API/docs/images/sora/sora_woman_skyline_video.gif",
+  "referenceImageUrls": [],
+  "tags": [
+   "video",
+   "reference-image"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/sora/sora2_prompting_guide",
+  "imageMode": "text-to-video",
+  "imageModel": "sora-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-sora2-fridge-monster",
+  "title": "怪物从冰箱里出来",
+  "prompt": "冰箱门打开。一只可爱、胖乎乎的紫色怪物从里面出来。",
+  "description": "Sora 2 图像输入示例。提示词在给定的冰箱画面上增加动作。",
+  "coverUrl": "https://cdn.openai.com/API/docs/images/sora/sora_monster_original.gif",
+  "referenceImageUrls": [],
+  "tags": [
+   "video",
+   "reference-image"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/sora/sora2_prompting_guide",
+  "imageMode": "text-to-video",
+  "imageModel": "sora-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-sora2-monster-orange",
+  "title": "给怪物换颜色",
+  "prompt": "把怪物的颜色改成橙色。",
+  "description": "Sora 2 视频编辑示例。只改一个属性，镜头保持。",
+  "coverUrl": "https://cdn.openai.com/API/docs/images/sora/sora_monster_orange.gif",
+  "referenceImageUrls": [],
+  "tags": [
+   "video",
+   "editing"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/sora/sora2_prompting_guide",
+  "imageMode": "text-to-video",
+  "imageModel": "sora-2",
+  "imageSize": "",
+  "imageCount": 1
+ },
+ {
+  "id": "song-sora2-second-monster",
+  "title": "第二只怪物跟着出来",
+  "prompt": "紧接着第二只怪物出来。",
+  "description": "Sora 2 视频编辑示例：在冰箱镜头上再加一个动作。",
+  "coverUrl": "https://cdn.openai.com/API/docs/images/sora/sora_monster_2monsters.gif",
+  "referenceImageUrls": [],
+  "tags": [
+   "video",
+   "editing"
+  ],
+  "preview": "",
+  "createdAt": "",
+  "updatedAt": "",
+  "author": "OpenAI",
+  "sourceUrl": "https://developers.openai.com/cookbook/examples/sora/sora2_prompting_guide",
+  "imageMode": "text-to-video",
+  "imageModel": "sora-2",
+  "imageSize": "",
+  "imageCount": 1
+ }
+]
