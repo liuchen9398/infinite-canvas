@@ -3,6 +3,7 @@
 export type AdminUser = {
     id: string;
     username: string;
+    avatarUrl?: string | null;
     role: "user" | "admin";
     createdAt: string;
     disabled: boolean;

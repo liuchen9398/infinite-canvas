@@ -70,7 +70,9 @@ create table if not exists users (
   token_version integer not null default 1,
   quota_bytes   integer,
   balance       integer not null default 0,
-  must_change_password integer not null default 0
+  must_change_password integer not null default 0,
+  avatar_mime   text,
+  avatar_version integer not null default 0
 );
 
 create table if not exists model_pricing (
@@ -215,6 +217,9 @@ export class SqliteStorage implements WorkspaceStorage {
         // 首次登录强制改密也是后加的。
         const userColumns = new Set((db.prepare("pragma table_info(users)").all() as { name: string }[]).map((row) => row.name));
         if (!userColumns.has("must_change_password")) db.exec("alter table users add column must_change_password integer not null default 0");
+        // 自定义头像（后加）。
+        if (!userColumns.has("avatar_mime")) db.exec("alter table users add column avatar_mime text");
+        if (!userColumns.has("avatar_version")) db.exec("alter table users add column avatar_version integer not null default 0");
     }
 
     /** 打开（或创建）数据目录下的 app.db，并应用 schema。 */

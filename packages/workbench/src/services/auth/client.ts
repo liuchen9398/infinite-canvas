@@ -10,6 +10,8 @@ export type SessionUser = {
     credits?: number | null;
     /** 管理员设的临时密码还没改：登录后必须先改密。 */
     mustChangePassword?: boolean;
+    /** 自定义头像地址；未设置时为 null。 */
+    avatarUrl?: string | null;
 };
 
 export type MeResult = { status: "signed-in"; user: SessionUser } | { status: "signed-out" } | { status: "no-auth" } | { status: "unavailable" };
@@ -29,6 +31,7 @@ function parseUser(value: Partial<SessionUser> | undefined): SessionUser | null 
         role: value.role === "admin" ? "admin" : "user",
         credits: typeof value.credits === "number" ? value.credits : null,
         mustChangePassword: value.mustChangePassword === true,
+        avatarUrl: typeof value.avatarUrl === "string" && value.avatarUrl ? value.avatarUrl : null,
     };
 }
 
@@ -117,6 +120,30 @@ export async function changePassword(currentPassword: string, newPassword: strin
         return {
             ok: false,
             message: typeof data?.error?.message === "string" && data.error.message ? data.error.message : "密码没有修改成功，请稍后重试。",
+            code: typeof data?.error?.code === "string" ? data.error.code : undefined,
+        };
+    } catch {
+        return { ok: false, message: "无法连接到服务，请稍后重试。" };
+    }
+}
+
+/** 更新资料：用户名和头像（base64 dataURL，null 表示清除头像）。 */
+export async function updateProfile(payload: { username?: string; avatar?: string | null }): Promise<AuthorizeResult> {
+    try {
+        const response = await fetch("/api/auth/profile", {
+            method: "PUT",
+            credentials: "same-origin",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(payload),
+        });
+        const data = (await response.json().catch(() => null)) as { ok?: unknown; user?: Partial<SessionUser>; error?: { code?: unknown; message?: unknown } } | null;
+        if (response.ok && data?.ok !== false) {
+            const user = parseUser(data?.user);
+            return user ? { ok: true, user } : { ok: false, message: "资料已更新，请刷新页面。" };
+        }
+        return {
+            ok: false,
+            message: typeof data?.error?.message === "string" && data.error.message ? data.error.message : "资料没有保存成功，请稍后重试。",
             code: typeof data?.error?.code === "string" ? data.error.code : undefined,
         };
     } catch {

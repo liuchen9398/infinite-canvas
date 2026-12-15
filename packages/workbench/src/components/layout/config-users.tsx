@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@infinite-canvas/plugin-sdk/ui/utils";
 
 import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
+import { UserAvatar } from "@workbench/components/account/user-avatar";
 import { createUser, grantCredits, listUsers, resetPassword, updateUser, type AdminUser } from "@workbench/services/api/admin-users";
 import { createInvite, fetchRegistrationMode, listInvites, revokeInvite, setRegistrationMode, type InviteItem, type RegistrationMode } from "@workbench/services/api/registration";
 import { useAuthStore } from "@workbench/stores/use-auth-store";
@@ -69,7 +70,7 @@ export function ConfigUsers() {
         {creating ? <CreateUserForm onCreated={(user) => { setCreating(false); setItems((current) => current ? [user, ...current] : [user]); }} onCancel={() => setCreating(false)} onError={fail} /> : null}
         {error ? <p className="rounded-lg border border-(--channel-line) py-8 text-center text-sm text-(--channel-secondary)">{error}</p> : !items ? <div className="flex items-center justify-center gap-2 py-10 text-sm text-(--channel-secondary)"><Loader2 aria-hidden className="size-4 animate-spin" />读取中…</div> : <div className="thin-scrollbar grid min-h-0 flex-1 content-start gap-2 overflow-auto overscroll-contain">
             {items.map((user) => <article key={user.id} className="flex items-center gap-3 rounded-lg border border-(--channel-line) px-3 py-2.5">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground text-xs font-semibold text-background">{user.username.slice(0, 1).toUpperCase()}</span>
+                <UserAvatar user={user} className="size-8 text-xs" />
                 <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{user.username}</p>
                     <p className="truncate text-xs text-(--channel-secondary)">

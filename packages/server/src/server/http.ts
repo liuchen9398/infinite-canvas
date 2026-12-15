@@ -3,7 +3,9 @@ import type { PluginManager } from "../plugins/manager.js";
 import { mountPlugins } from "./plugins.js";
 import express, { type NextFunction, type Request, type RequestHandler, type Response } from "express";
 import { randomUUID } from "node:crypto";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import type { Server } from "node:http";
+import path from "node:path";
 import { WebSocket, WebSocketServer } from "ws";
 import { StorageError } from "@infinite-canvas/shared/storage-data";
 import type { ModelChannel } from "@infinite-canvas/shared/channels";
@@ -143,8 +145,18 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
     });
     if (multiUser) {
         const ttl = auth!.ttlSeconds ?? AUTH_TTL_SECONDS;
-        // 登录/注册/me 统一返回同一份用户视图，前端只需要认这一个结构。
-        const userView = (user: StoredUser) => ({ id: user.id, username: user.username, role: user.role, credits: options?.creditsFor?.(user.id)?.available() ?? null, mustChangePassword: user.mustChangePassword });
+        const avatarDir = options?.dataDirectory ? path.join(options.dataDirectory, "avatars") : null;
+        const AVATAR_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+        const AVATAR_LIMIT = 1024 * 1024;
+        // 登录/注册/me/资料更新统一返回同一份用户视图，前端只需要认这一个结构。
+        const userView = (user: StoredUser) => ({
+            id: user.id,
+            username: user.username,
+            role: user.role,
+            credits: options?.creditsFor?.(user.id)?.available() ?? null,
+            mustChangePassword: user.mustChangePassword,
+            avatarUrl: user.avatarMime ? `/api/public/avatar/${encodeURIComponent(user.id)}?v=${user.avatarVersion}` : null,
+        });
         const signIn = (res: Response, user: StoredUser) => {
             res.setHeader("Set-Cookie", sessionCookie(createSessionToken(auth!.secret, user.id, user.tokenVersion, ttl), ttl, auth!.secure === true));
             res.json({ ok: true, user: userView(user) });
@@ -255,6 +267,82 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
             const current = (req as AuthedRequest).user;
             if (!current) return void res.status(401).json({ ok: false, error: { code: "UNAUTHORIZED", message: "请先登录。" } });
             res.json({ ok: true, user: userView(current) });
+        });
+        // 自定义头像：公开读取（URL 带版本号，方便长缓存），文件存 dataDirectory/avatars/<userId>。
+        app.get("/api/public/avatar/:userId", async (req: Request, res: Response) => {
+            const userId = String(req.params.userId);
+            if (!/^[A-Za-z0-9_-]{1,100}$/.test(userId) || !avatarDir) return void res.status(404).end();
+            const target = users!.findById(userId);
+            if (!target?.avatarMime) return void res.status(404).end();
+            try {
+                const data = await readFile(path.join(avatarDir, userId));
+                res.setHeader("Content-Type", target.avatarMime);
+                res.setHeader("X-Content-Type-Options", "nosniff");
+                const immutable = String(req.query.v ?? "") === String(target.avatarVersion);
+                res.setHeader("Cache-Control", immutable ? "public, max-age=31536000, immutable" : "public, max-age=60");
+                res.send(data);
+            } catch {
+                res.status(404).end();
+            }
+        });
+        // 用户改资料：用户名可改（3–32 位字母数字下划线连字符），头像可上传 PNG/JPG/WebP（≤1MB）或置 null 清除。
+        app.put("/api/auth/profile", express.json({ limit: "2mb" }), async (req: Request, res: Response) => {
+            const current = (req as AuthedRequest).user;
+            if (!current) return void res.status(401).json({ ok: false, error: { code: "UNAUTHORIZED", message: "请先登录。" } });
+            const body = (req.body ?? {}) as { username?: unknown; avatar?: unknown };
+
+            let nextUsername: string | null = null;
+            if (body.username !== undefined) {
+                const username = typeof body.username === "string" ? body.username.trim() : "";
+                if (!isValidUsername(username)) return void res.status(400).json({ ok: false, error: { code: "INVALID_USERNAME", message: "用户名需为 3–32 位字母、数字、下划线或连字符。" } });
+                if (username !== current.username) {
+                    const existing = users!.findByUsername(username);
+                    if (existing && existing.id !== current.id) return void res.status(409).json({ ok: false, error: { code: "USERNAME_TAKEN", message: "该用户名已被占用。" } });
+                    nextUsername = username;
+                }
+            }
+
+            let avatar: { mime: string; data: Buffer } | "clear" | undefined;
+            if (body.avatar !== undefined) {
+                if (body.avatar === null) {
+                    avatar = "clear";
+                } else if (typeof body.avatar === "string") {
+                    const match = /^data:([a-z0-9.+/-]+);base64,([a-z0-9+/=\s]+)$/i.exec(body.avatar.trim());
+                    if (!match) return void res.status(400).json({ ok: false, error: { code: "INVALID_IMAGE", message: "图片数据无效。" } });
+                    const mime = match[1].toLowerCase();
+                    if (!AVATAR_TYPES.has(mime)) return void res.status(400).json({ ok: false, error: { code: "INVALID_IMAGE", message: "仅支持 PNG、JPG、WebP 图片。" } });
+                    const data = Buffer.from(match[2].replace(/\s+/g, ""), "base64");
+                    if (!data.length) return void res.status(400).json({ ok: false, error: { code: "INVALID_IMAGE", message: "图片数据无效。" } });
+                    if (data.length > AVATAR_LIMIT) return void res.status(400).json({ ok: false, error: { code: "IMAGE_TOO_LARGE", message: "头像不能超过 1MB。" } });
+                    avatar = { mime, data };
+                } else {
+                    return void res.status(400).json({ ok: false, error: { code: "INVALID_IMAGE", message: "图片格式不正确。" } });
+                }
+            }
+            if (avatar && avatar !== "clear" && !avatarDir) return void res.status(500).json({ ok: false, error: { code: "SAVE_FAILED", message: "头像保存失败，请重试。" } });
+            if (avatar && avatar !== "clear") {
+                try {
+                    await mkdir(avatarDir!, { recursive: true });
+                    await writeFile(path.join(avatarDir!, current.id), avatar.data);
+                } catch {
+                    return void res.status(500).json({ ok: false, error: { code: "SAVE_FAILED", message: "头像保存失败，请重试。" } });
+                }
+            } else if (avatar === "clear" && avatarDir) {
+                await rm(path.join(avatarDir, current.id), { force: true }).catch(() => undefined);
+            }
+
+            let updated = current;
+            if (nextUsername !== null) {
+                const changed = users!.changeUsername(current.id, nextUsername);
+                if (!changed) return void res.status(409).json({ ok: false, error: { code: "USERNAME_TAKEN", message: "该用户名已被占用。" } });
+                updated = changed;
+            }
+            if (avatar !== undefined) {
+                users!.setAvatar(current.id, avatar === "clear" ? null : avatar.mime);
+                updated = users!.findById(current.id)!;
+            }
+            if (options?.database) writeAudit(options.database, current.id, "account.profile", current.id, { username: updated.username, hasAvatar: Boolean(updated.avatarMime) });
+            res.json({ ok: true, user: userView(updated) });
         });
         // 余额明细：前端在生成按钮旁展示余额、进行中占用与今日对话次数。
         app.get("/api/credits", (req: Request, res: Response) => {

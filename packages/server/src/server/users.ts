@@ -12,6 +12,8 @@ export type StoredUser = {
     quotaBytes: number | null;
     balance: number;
     mustChangePassword: boolean;
+    avatarMime: string | null;
+    avatarVersion: number;
 };
 
 type Row = {
@@ -25,6 +27,8 @@ type Row = {
     quota_bytes: number | null;
     balance: number;
     must_change_password: number;
+    avatar_mime: string | null;
+    avatar_version: number;
 };
 
 const USERNAME_PATTERN = /^[A-Za-z0-9_-]{3,32}$/;
@@ -42,6 +46,8 @@ function decode(row: Row | undefined): StoredUser | null {
         quotaBytes: row.quota_bytes,
         balance: row.balance,
         mustChangePassword: row.must_change_password === 1,
+        avatarMime: typeof row.avatar_mime === "string" && row.avatar_mime ? row.avatar_mime : null,
+        avatarVersion: Number(row.avatar_version) || 0,
     };
 }
 
@@ -100,6 +106,23 @@ export function createUserRepository(db: DatabaseSync) {
         /** 用户自己改密码：清掉强制标记并推进 tokenVersion。 */
         changePassword(id: string, passwordHash: string) {
             db.prepare("update users set password_hash = ?, token_version = token_version + 1, must_change_password = 0 where id = ?").run(passwordHash, id);
+        },
+
+        /** 用户改用户名：重名（不区分大小写）时返回 null；会话 token 只存用户 id，不需要重新签发。 */
+        changeUsername(id: string, username: string): StoredUser | null {
+            if (!isValidUsername(username)) return null;
+            try {
+                db.prepare("update users set username = ? where id = ?").run(username, id);
+            } catch (error) {
+                if (error instanceof Error && /UNIQUE constraint failed/i.test(error.message)) return null;
+                throw error;
+            }
+            return this.findById(id);
+        },
+
+        /** 设置或清除头像并推进版本号，前端头像 URL 带版本号可长缓存。 */
+        setAvatar(id: string, mime: string | null) {
+            db.prepare("update users set avatar_mime = ?, avatar_version = avatar_version + 1 where id = ?").run(mime, id);
         },
 
         setDisabled(id: string, disabled: boolean) {

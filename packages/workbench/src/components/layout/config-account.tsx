@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, Loader2, RefreshCw } from "lucide-react";
+import { Download, Loader2, RefreshCw, UserPen } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
@@ -8,6 +8,8 @@ import { Input } from "@infinite-canvas/plugin-sdk/ui/input";
 import { Label } from "@infinite-canvas/plugin-sdk/ui/label";
 import { cn } from "@infinite-canvas/plugin-sdk/ui/utils";
 
+import { EditProfileForm } from "@workbench/components/account/edit-profile-form";
+import { UserAvatar } from "@workbench/components/account/user-avatar";
 import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
 import { deleteAccount, exportAccountData } from "@workbench/services/api/account";
 import { fetchCredits, fetchLedger, type AgentQuota, type CreditsSnapshot, type LedgerItem, type UsageSnapshot } from "@workbench/services/api/credits";
@@ -46,6 +48,7 @@ export function ConfigAccount({ signal }: { signal: AbortSignal }) {
     const [refreshing, setRefreshing] = useState(false);
     const [exporting, setExporting] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const [profileOpen, setProfileOpen] = useState(false);
 
     const load = async () => {
         setRefreshing(true);
@@ -86,16 +89,22 @@ export function ConfigAccount({ signal }: { signal: AbortSignal }) {
     return <div className="flex min-h-0 flex-1 flex-col">
         <div className="mb-4 flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-foreground text-sm font-semibold text-background">{user.username.slice(0, 1).toUpperCase()}</span>
+                <UserAvatar user={user} className="size-9 text-sm" />
                 <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{user.username}</p>
                     <p className="text-xs text-(--channel-secondary)">{user.role === "admin" ? "管理员" : "成员"}</p>
                 </div>
             </div>
-            <Button type="button" variant="ghost" size="xs" disabled={refreshing} onClick={() => void load()}>
-                <RefreshCw aria-hidden className={cn("size-3.5", refreshing && "animate-spin")} />
-                刷新
-            </Button>
+            <div className="flex items-center gap-1">
+                <Button type="button" variant="outline" size="xs" onClick={() => setProfileOpen(true)}>
+                    <UserPen aria-hidden className="size-3.5" />
+                    编辑资料
+                </Button>
+                <Button type="button" variant="ghost" size="xs" disabled={refreshing} onClick={() => void load()}>
+                    <RefreshCw aria-hidden className={cn("size-3.5", refreshing && "animate-spin")} />
+                    刷新
+                </Button>
+            </div>
         </div>
 
         {error ? <p className="rounded-lg border border-(--channel-line) py-8 text-center text-sm text-(--channel-secondary)">{error}</p>
@@ -145,6 +154,18 @@ export function ConfigAccount({ signal }: { signal: AbortSignal }) {
                     </section>
                 </div>}
         <DeleteAccountDialog open={deleting} onOpenChange={setDeleting} username={user.username} />
+        <Dialog open={profileOpen} onOpenChange={setProfileOpen}>
+            <DialogContent className="sm:max-w-sm">
+                <DialogHeader>
+                    <DialogTitle>编辑资料</DialogTitle>
+                </DialogHeader>
+                <EditProfileForm onSaved={(next) => {
+                    useAuthStore.getState().setUser(next);
+                    setProfileOpen(false);
+                    toast.success("资料已更新", workbenchMessageOptions.success);
+                }} />
+            </DialogContent>
+        </Dialog>
     </div>;
 }
 

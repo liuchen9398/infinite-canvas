@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyRound, LogOut, UserRound } from "lucide-react";
+import { KeyRound, LogOut, UserPen, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
@@ -8,6 +8,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@infinite-canvas/plugin
 import { cn } from "@infinite-canvas/plugin-sdk/ui/utils";
 
 import { ChangePasswordForm } from "@workbench/components/account/change-password-form";
+import { EditProfileForm } from "@workbench/components/account/edit-profile-form";
+import { UserAvatar } from "@workbench/components/account/user-avatar";
 import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
 import { fetchMe, signOut } from "../../services/auth/client";
 import { useAuthStore } from "../../stores/use-auth-store";
@@ -24,9 +26,9 @@ export function AccountMenu({ className, style }: { className?: string; style?: 
     const user = useAuthStore((state) => state.user);
     const [pending, setPending] = useState(false);
     const [passwordOpen, setPasswordOpen] = useState(false);
+    const [profileOpen, setProfileOpen] = useState(false);
     if (!user) return null;
 
-    const initial = user.username.slice(0, 1).toUpperCase();
     const credits = typeof user.credits === "number" ? user.credits : null;
 
     // 打开菜单时刷新一次：积分在别处生成后就会变，登录时拿到的那份会过时。
@@ -49,12 +51,12 @@ export function AccountMenu({ className, style }: { className?: string; style?: 
             <Popover onOpenChange={(open) => { if (open) void refresh(); }}>
                 <PopoverTrigger asChild>
                     <button type="button" className={cn(actionButtonClassName, className)} style={style} aria-label={`账号 ${user.username}`} title={user.username}>
-                        <UserRound aria-hidden />
+                        {user.avatarUrl ? <img src={user.avatarUrl} alt="" className="size-6 rounded-full object-cover" /> : <UserRound aria-hidden />}
                     </button>
                 </PopoverTrigger>
                 <PopoverContent align="end" sideOffset={6} className="workbench-dialog w-56 rounded-xl p-3">
                     <div className="flex items-center gap-2">
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-stone-950 text-xs font-semibold text-white dark:bg-stone-100 dark:text-stone-950">{initial}</span>
+                        <UserAvatar user={user} className="size-8 text-xs" />
                         <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-medium leading-5">{user.username}</p>
                             <p className="text-[11px] leading-4 text-stone-500 dark:text-stone-400">{user.role === "admin" ? "管理员" : "成员"}</p>
@@ -67,6 +69,10 @@ export function AccountMenu({ className, style }: { className?: string; style?: 
                         </div>
                     ) : null}
                     <div className="mt-3 space-y-1.5">
+                        <Button type="button" variant="ghost" size="sm" className="w-full justify-start" onClick={() => setProfileOpen(true)}>
+                            <UserPen aria-hidden className="size-4" />
+                            编辑资料
+                        </Button>
                         <Button type="button" variant="ghost" size="sm" className="w-full justify-start" onClick={() => setPasswordOpen(true)}>
                             <KeyRound aria-hidden className="size-4" />
                             修改密码
@@ -78,6 +84,18 @@ export function AccountMenu({ className, style }: { className?: string; style?: 
                     </div>
                 </PopoverContent>
             </Popover>
+            <Dialog open={profileOpen} onOpenChange={setProfileOpen}>
+                <DialogContent className="sm:max-w-sm">
+                    <DialogHeader>
+                        <DialogTitle>编辑资料</DialogTitle>
+                    </DialogHeader>
+                    <EditProfileForm onSaved={(next) => {
+                        useAuthStore.getState().setUser(next);
+                        setProfileOpen(false);
+                        toast.success("资料已更新", workbenchMessageOptions.success);
+                    }} />
+                </DialogContent>
+            </Dialog>
             <Dialog open={passwordOpen} onOpenChange={setPasswordOpen}>
                 <DialogContent className="sm:max-w-sm">
                     <DialogHeader>

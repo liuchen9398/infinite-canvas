@@ -79,8 +79,9 @@ export function mountAccount(app: Express, options: {
             options.db.exec("rollback");
             throw error;
         }
-        // 素材与插件都在该用户自己的 blobs 目录里，整目录删掉。
+        // 素材与插件都在该用户自己的 blobs 目录里，整目录删掉；头像也一并清理。
         await rm(path.join(options.dataDirectory, "blobs", safeName(user.id)), { recursive: true, force: true });
+        await rm(path.join(options.dataDirectory, "avatars", safeName(user.id)), { force: true });
         // 审计记录保留，方便事后追溯（actor 已不存在时仍显示 id）。
         writeAudit(options.db, user.id, "account.delete", user.id, { username: user.username });
         res.setHeader("Set-Cookie", clearSessionCookie());
