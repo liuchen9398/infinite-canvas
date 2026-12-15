@@ -5,6 +5,7 @@ import "@infinite-canvas/workbench/styles/app.css";
 import LoginPage from "@infinite-canvas/workbench/pages/login";
 import LandingPage from "@infinite-canvas/workbench/pages/landing";
 import SetPasswordPage from "@infinite-canvas/workbench/pages/password";
+import { PublicProviders } from "@infinite-canvas/workbench/components/layout/public-providers";
 import { fetchMe, signOut, type SessionUser } from "@infinite-canvas/workbench/services/auth/client";
 import { startLocal } from "@infinite-canvas/workbench/startup/local";
 import { useAuthStore } from "@infinite-canvas/workbench/stores/use-auth-store";
@@ -69,7 +70,9 @@ async function enterApp() {
 function showLanding() {
     reactRoot.render(
         <Frame>
-            <LandingPage onSignIn={showLogin} />
+            <PublicProviders>
+                <LandingPage onSignIn={showLogin} />
+            </PublicProviders>
         </Frame>,
     );
 }
@@ -77,15 +80,17 @@ function showLanding() {
 function showLogin() {
     reactRoot.render(
         <Frame>
-            <LoginPage
-                onSignedIn={(user) => {
-                    useAuthStore.getState().setUser(user);
-                    // 管理员设的临时密码：先改密再进工作台。
-                    if (user.mustChangePassword) { showSetPassword(user); return; }
-                    void enterApp();
-                }}
-                onBack={showLanding}
-            />
+            <PublicProviders>
+                <LoginPage
+                    onSignedIn={(user) => {
+                        useAuthStore.getState().setUser(user);
+                        // 管理员设的临时密码：先改密再进工作台。
+                        if (user.mustChangePassword) { showSetPassword(user); return; }
+                        void enterApp();
+                    }}
+                    onBack={showLanding}
+                />
+            </PublicProviders>
         </Frame>,
     );
 }
@@ -93,14 +98,16 @@ function showLogin() {
 function showSetPassword(user: SessionUser) {
     reactRoot.render(
         <Frame>
-            <SetPasswordPage
-                user={user}
-                onChanged={(next) => {
-                    useAuthStore.getState().setUser(next);
-                    void enterApp();
-                }}
-                onSignOut={() => { void signOut().then(() => location.reload()); }}
-            />
+            <PublicProviders>
+                <SetPasswordPage
+                    user={user}
+                    onChanged={(next) => {
+                        useAuthStore.getState().setUser(next);
+                        void enterApp();
+                    }}
+                    onSignOut={() => { void signOut().then(() => location.reload()); }}
+                />
+            </PublicProviders>
         </Frame>,
     );
 }
@@ -110,14 +117,14 @@ async function boot() {
     const share = /^\/s\/([A-Za-z0-9_-]{1,64})\/?$/.exec(location.pathname);
     if (share) {
         const { default: SharePage } = await import("@infinite-canvas/workbench/pages/share");
-        reactRoot.render(<Frame><SharePage token={share[1]} /></Frame>);
+        reactRoot.render(<Frame><PublicProviders><SharePage token={share[1]} /></PublicProviders></Frame>);
         return;
     }
     // 条款与隐私页同样不需要登录，登录页底部会链到这里。
     const legal = /^\/(terms|privacy)\/?$/.exec(location.pathname);
     if (legal) {
         const { default: LegalPage } = await import("@infinite-canvas/workbench/pages/legal");
-        reactRoot.render(<Frame><LegalPage kind={legal[1] as "terms" | "privacy"} /></Frame>);
+        reactRoot.render(<Frame><PublicProviders><LegalPage kind={legal[1] as "terms" | "privacy"} /></PublicProviders></Frame>);
         return;
     }
     const session = await fetchMe();
