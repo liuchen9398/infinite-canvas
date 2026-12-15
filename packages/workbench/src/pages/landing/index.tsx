@@ -7,6 +7,8 @@ import { PromptDetailDialog } from "@workbench/components/prompts/prompt-detail-
 import { useCopyText } from "@workbench/hooks/use-copy-text";
 import { ALL_PROMPTS_OPTION, fetchPrompts, type Prompt } from "@workbench/services/api/prompts";
 import { greeting } from "@workbench/lib/greeting";
+import { BrandLogo } from "@workbench/components/ui/brand-logo";
+import { useSiteStore } from "@workbench/stores/use-site-store";
 
 /** 访客只展示首批素材，登录后再进完整素材库。 */
 const LANDING_PROMPT_COUNT = 24;
@@ -21,6 +23,7 @@ export default function LandingPage({ onSignIn }: { onSignIn: () => void }) {
     const [failed, setFailed] = useState(false);
     const [selected, setSelected] = useState<Prompt | null>(null);
     const copyText = useCopyText();
+    const siteName = useSiteStore((state) => state.name);
 
     useEffect(() => {
         let alive = true;
@@ -35,8 +38,8 @@ export default function LandingPage({ onSignIn }: { onSignIn: () => void }) {
         <div className="mx-auto w-full max-w-6xl px-6 pb-16 pt-8 sm:pt-12">
             <header className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2">
-                    <span aria-hidden className="size-6 bg-stone-950 dark:bg-stone-100" style={{ mask: "url(/logo.svg) center / contain no-repeat" }} />
-                    <span className="text-sm font-semibold">无限画布</span>
+                    <BrandLogo className="size-6" defaultClassName="size-6 bg-stone-950 dark:bg-stone-100" />
+                    <span className="text-sm font-semibold">{siteName}</span>
                 </span>
                 <div className="flex items-center gap-2">
                     <Button type="button" size="sm" onClick={onSignIn}>

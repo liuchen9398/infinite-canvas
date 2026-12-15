@@ -6,6 +6,8 @@ import { Input } from "@infinite-canvas/plugin-sdk/ui/input";
 import { Label } from "@infinite-canvas/plugin-sdk/ui/label";
 
 import { CaptchaWidget, type CaptchaProof } from "../../components/captcha/captcha-widget";
+import { BrandLogo } from "../../components/ui/brand-logo";
+import { useSiteStore } from "../../stores/use-site-store";
 import { fetchAuthConfig, register, signIn, type SessionUser } from "../../services/auth/client";
 
 type Mode = "sign-in" | "sign-up";
@@ -26,6 +28,7 @@ export default function LoginPage({ onSignedIn, onBack }: { onSignedIn: (user: S
     const [requireInvite, setRequireInvite] = useState(false);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const siteName = useSiteStore((state) => state.name);
     const [captchaRequired, setCaptchaRequired] = useState(false);
     const [captcha, setCaptcha] = useState<CaptchaProof | null>(null);
     const [captchaKey, setCaptchaKey] = useState(0);
@@ -90,9 +93,9 @@ export default function LoginPage({ onSignedIn, onBack }: { onSignedIn: (user: S
             <main className="flex flex-1 items-center justify-center bg-background bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] px-6 py-10 [background-size:16px_16px] dark:bg-[radial-gradient(rgba(245,245,244,.16)_1px,transparent_1px)]">
                 <section className="w-full max-w-sm rounded-xl border border-stone-200 bg-white p-8 shadow-sm dark:border-stone-800 dark:bg-stone-900">
                     <div className="mx-auto mb-5 flex size-11 items-center justify-center rounded-lg bg-stone-950 text-white dark:bg-stone-100 dark:text-stone-950">
-                        <span aria-hidden className="size-5 bg-current" style={{ mask: "url(/logo.svg) center / contain no-repeat" }} />
+                        <BrandLogo className="size-5" />
                     </div>
-                    <h1 className="text-center text-xl font-semibold tracking-normal">无限画布</h1>
+                    <h1 className="text-center text-xl font-semibold tracking-normal">{siteName}</h1>
 
                     <form className="mt-8 space-y-4" onSubmit={submit}>
                         <div className="space-y-1.5">

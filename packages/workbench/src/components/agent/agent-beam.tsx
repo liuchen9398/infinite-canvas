@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { BrandLogo } from "@workbench/components/ui/brand-logo";
 import { motion } from "motion/react";
 
 const agents = ["claude-color", "codex-color", "cursor", "gemini-color", "cline", "opencode"];
@@ -54,7 +55,7 @@ export function AgentBeam() {
                 })}
             </svg>
             <div className="flex flex-col gap-5">{agents.slice(0, 3).map((name, index) => icon(name, index))}</div>
-            <Node className="size-16" ref={(element) => { nodes.current[agents.length] = element; }}><span className="size-9 bg-black" style={{ mask: "url(/logo.svg) center / contain no-repeat" }} /></Node>
+            <Node className="size-16" ref={(element) => { nodes.current[agents.length] = element; }}><BrandLogo className="size-9" defaultClassName="size-9 bg-black" /></Node>
             <div className="flex flex-col gap-5">{agents.slice(3).map((name, index) => icon(name, index + 3))}</div>
         </div>
     );

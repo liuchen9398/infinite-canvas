@@ -6,6 +6,8 @@ import { Input } from "@infinite-canvas/plugin-sdk/ui/input";
 import type { SharedNode, SharedProject } from "@infinite-canvas/shared/share";
 
 import { fetchPublicShare, fetchSharedProject, sharedAssetUrl, unlockShare, type SharePublicMeta } from "@workbench/services/api/shares";
+import { BrandLogo } from "@workbench/components/ui/brand-logo";
+import { useSiteStore } from "@workbench/stores/use-site-store";
 
 type View = { x: number; y: number; scale: number };
 type Bounds = { minX: number; minY: number; width: number; height: number };
@@ -43,6 +45,7 @@ export default function SharePage({ token }: { token: string }) {
     const [metaError, setMetaError] = useState<"missing" | "failed" | null>(null);
     const [project, setProject] = useState<SharedProject | null>(null);
     const [contentError, setContentError] = useState(false);
+    const siteName = useSiteStore((state) => state.name);
 
     useEffect(() => {
         let alive = true;
@@ -69,8 +72,8 @@ export default function SharePage({ token }: { token: string }) {
     return <main className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
         <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-4 sm:px-5">
             <a href="/" className="flex shrink-0 items-center gap-2 text-sm font-semibold">
-                <span aria-hidden className="size-5 bg-stone-950 dark:bg-stone-100" style={{ mask: "url(/logo.svg) center / contain no-repeat" }} />
-                无限画布
+                <BrandLogo className="size-5" defaultClassName="size-5 bg-stone-950 dark:bg-stone-100" />
+                {siteName}
             </a>
             <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
             <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{project?.title ?? meta?.title ?? ""}</span>
@@ -81,7 +84,7 @@ export default function SharePage({ token }: { token: string }) {
 
         {metaError === "missing" || metaError === "failed" ? <Centered>
             <p className="text-sm text-muted-foreground">{metaError === "missing" ? "链接不存在或已失效。" : "暂时无法打开这个链接，请稍后重试。"}</p>
-            <a href="/" className="text-sm font-medium underline-offset-4 hover:underline">前往无限画布</a>
+            <a href="/" className="text-sm font-medium underline-offset-4 hover:underline">前往{siteName}</a>
         </Centered>
             : !meta ? <Centered><Loader2 aria-hidden className="size-4 animate-spin text-muted-foreground" /></Centered>
                 : meta.hasPasscode && !meta.unlocked ? <PasscodeGate token={token} onUnlocked={() => setMeta({ ...meta, unlocked: true })} />

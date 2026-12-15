@@ -17,6 +17,7 @@ import { mountPricing } from "./pricing.js";
 import { mountUsage } from "./usage.js";
 import { mountAudit, writeAudit } from "./audit.js";
 import { createRegistrationService, mountRegistration } from "./registration.js";
+import { mountSite } from "./site.js";
 import { checkLock, clearFailures, consumeWindow, failureCount, recordFailure } from "./rate-limit.js";
 import { createCaptcha, verifyCaptcha } from "./captcha.js";
 import { mountAccount } from "./account.js";
@@ -47,7 +48,7 @@ const AUTH_TTL_SECONDS = 30 * 24 * 60 * 60;
 
 /** 需要登录的路径：除登录/注册/品牌接口与公开分享以外的全部 API 与画布/MCP 通道。 */
 function requireLogin(path: string): boolean {
-    if (path === "/api/site") return false;
+    if (path === "/api/site" || path.startsWith("/api/site/")) return false;
     if (path.startsWith("/api/auth/")) return false;
     // 公开分享本身就是发给没登录的人的。
     if (path.startsWith("/api/public/")) return false;
@@ -284,6 +285,9 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
         if (options?.database) mountUsage(app, options.database, (req) => (req as AuthedRequest).user);
         if (options?.database) mountAudit(app, options.database, (req) => (req as AuthedRequest).user);
         if (registration) mountRegistration(app, registration, (req) => (req as AuthedRequest).user);
+        if (options?.database && options.dataDirectory) {
+            mountSite(app, { db: options.database, dataDirectory: options.dataDirectory, actorOf: (req) => (req as AuthedRequest).user });
+        }
         if (options?.database && options.storageFor && options.dataDirectory) {
             mountAccount(app, {
                 db: options.database,

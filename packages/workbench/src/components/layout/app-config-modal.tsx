@@ -1,4 +1,4 @@
-import { BarChart3, Bot, CircleAlert, Download, HardDrive, MessageSquareText, Network, Palette, Pencil, Puzzle, ScrollText, Server, Settings2, SlidersHorizontal, Upload, Users, Wallet, X } from "lucide-react";
+import { BarChart3, Bot, CircleAlert, Download, Globe, HardDrive, MessageSquareText, Network, Palette, Pencil, Puzzle, ScrollText, Server, Settings2, SlidersHorizontal, Upload, Users, Wallet, X } from "lucide-react";
 import { Dialog, Tabs } from "radix-ui";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -26,6 +26,7 @@ import { ConfigPromptSources } from "./config-prompt-sources";
 import { ConfigUsers } from "./config-users";
 import { ConfigUsage } from "./config-usage";
 import { ConfigAudit } from "./config-audit";
+import { ConfigSite } from "./config-site";
 import { useAuthStore } from "@workbench/stores/use-auth-store";
 import styles from "./app-config-modal.module.css";
 
@@ -39,6 +40,7 @@ const allTabs: SettingsTab[] = [
     { id: "builtin:local-proxy", title: "本地代理", icon: <Network className="size-[18px]" />, hidden: network.kind !== "browser", Content: ConfigLocalProxy },
     { id: "builtin:object-storage", title: "对象存储", icon: <Server className="size-[18px]" />, Content: ConfigObjectStorage },
     { id: "builtin:preferences", title: "偏好设置", icon: <Settings2 className="size-[18px]" />, Content: ConfigPreferences },
+    { id: "builtin:site", title: "站点", icon: <Globe className="size-[18px]" />, Content: ConfigSite },
     { id: "builtin:users", title: "用户", icon: <Users className="size-[18px]" />, Content: ConfigUsers },
     { id: "builtin:usage", title: "用量", icon: <BarChart3 className="size-[18px]" />, Content: ConfigUsage },
     { id: "builtin:audit", title: "审计", icon: <ScrollText className="size-[18px]" />, Content: ConfigAudit },
@@ -58,6 +60,7 @@ function AppConfigPanel() {
     const isAdmin = useAuthStore((state) => state.user?.role === "admin");
     const signedIn = useAuthStore((state) => Boolean(state.user));
     const appTabs = allTabs.filter((tab) => tab.id !== "builtin:appearance" || !appearanceEmpty)
+        .filter((tab) => tab.id !== "builtin:site" || isAdmin)
         .filter((tab) => tab.id !== "builtin:users" || isAdmin)
         .filter((tab) => tab.id !== "builtin:usage" || isAdmin)
         .filter((tab) => tab.id !== "builtin:audit" || isAdmin)
