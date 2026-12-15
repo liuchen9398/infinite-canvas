@@ -216,7 +216,7 @@ function SharedCanvas({ token, project }: { token: string; project: SharedProjec
     return <div className="relative min-h-0 flex-1">
         <div
             ref={containerRef}
-            className="absolute inset-0 cursor-grab touch-none overflow-hidden bg-[radial-gradient(#e7e5e4_1px,transparent_1px)] [background-size:20px_20px] active:cursor-grabbing dark:bg-[radial-gradient(rgba(245,245,244,.12)_1px,transparent_1px)]"
+            className="absolute inset-0 cursor-grab touch-none overflow-hidden app-dot-background [background-size:20px_20px] active:cursor-grabbing"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}

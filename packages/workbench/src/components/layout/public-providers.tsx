@@ -1,4 +1,5 @@
 import { appearanceVariables } from "@workbench/lib/plugin-appearance";
+import { themePaletteVariables } from "@workbench/lib/theme-palettes";
 import { type ReactNode, useLayoutEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@infinite-canvas/plugin-sdk/ui/tooltip";
@@ -19,19 +20,26 @@ const publicQueryClient = new QueryClient({
 export function useApplyTheme() {
     const theme = useThemeStore((state) => state.theme);
     const appearance = useThemeStore((state) => state.appearance);
+    const palette = useThemeStore((state) => state.palette);
     useLayoutEffect(() => {
         const root = document.documentElement;
         root.classList.toggle("dark", theme === "dark");
         root.style.colorScheme = theme;
-        if (!appearance || appearance.useDefaultColors) return;
-        const variables = appearanceVariables(appearance);
-        root.dataset.workbenchPalette = appearance.id;
-        for (const [key, value] of Object.entries(variables)) root.style.setProperty(`--${key}`, value);
+        // 插件主题优先；没有插件主题时套用内置主题色，默认主题不覆盖 CSS 变量。
+        const appearanceVars = appearance && !appearance.useDefaultColors ? appearanceVariables(appearance) : null;
+        const variables = appearanceVars ?? themePaletteVariables(palette, theme);
+        const marker = appearanceVars ? appearance!.id : variables ? `theme:${palette}` : null;
+        if (marker) root.dataset.workbenchPalette = marker;
+        else delete root.dataset.workbenchPalette;
+        if (!variables) return;
+        // 插件着色表的 key 不带前缀，内置主题直接给出完整变量名，这里统一补齐。
+        const entries = Object.entries(variables).map(([key, value]) => [key.startsWith("--") ? key : `--${key}`, value] as const);
+        for (const [key, value] of entries) root.style.setProperty(key, value);
         return () => {
-            delete root.dataset.workbenchPalette;
-            for (const key of Object.keys(variables)) root.style.removeProperty(`--${key}`);
+            if (marker && root.dataset.workbenchPalette === marker) delete root.dataset.workbenchPalette;
+            for (const [key] of entries) root.style.removeProperty(key);
         };
-    }, [appearance, theme]);
+    }, [appearance, palette, theme]);
 }
 
 /**

@@ -162,6 +162,7 @@
     --workbench-elevated-text: rgb(0 0 0 / 88%);
     --workbench-message-success: #52c41a;
     --workbench-message-error: #ff4d4f;
+    --app-dot: #e5e7eb;
     --radius: 0.625rem;
     --border: oklch(0.922 0 0);
     --ring: oklch(0.708 0 0);
@@ -204,6 +205,7 @@
     --workbench-elevated-text: rgb(255 255 255 / 85%);
     --workbench-message-success: #49aa19;
     --workbench-message-error: #dc4446;
+    --app-dot: rgba(245, 245, 244, 0.16);
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
     --border: oklch(1 0 0 / 10%);
@@ -273,6 +275,10 @@
 }
 
 @layer utilities {
+    .app-dot-background {
+        background-image: radial-gradient(var(--app-dot) 1px, transparent 1px);
+    }
+
     .ai-title-aurora {
         background: linear-gradient(90deg, #111827 0%, #111827 36%, #6b7280 54%, #111827 72%, #111827 100%);
         background-size: 220% 100%;

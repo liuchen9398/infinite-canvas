@@ -32,7 +32,7 @@ export default function LandingPage({ onSignIn }: { onSignIn: () => void }) {
         if (query.hasNextPage && !query.isFetchingNextPage && target.scrollTop + target.clientHeight >= target.scrollHeight - LANDING_PROMPT_LOAD_AHEAD) void query.fetchNextPage();
     };
 
-    return <main className="h-dvh overflow-y-auto bg-background bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] text-foreground dark:bg-[radial-gradient(rgba(245,245,244,.16)_1px,transparent_1px)]" onScroll={loadMorePrompts}>
+    return <main className="h-dvh overflow-y-auto bg-background app-dot-background [background-size:16px_16px] text-foreground" onScroll={loadMorePrompts}>
         <div className="mx-auto w-full max-w-6xl px-6 pb-16 pt-8 sm:pt-12">
             <header className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2">

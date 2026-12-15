@@ -9,6 +9,7 @@ import { useConfigStore } from "@workbench/stores/use-config-store";
 import { useAgentStore } from "@workbench/stores/use-agent-store";
 import { useThemeStore } from "@workbench/stores/use-theme-store";
 import { AccountMenu } from "./account-menu";
+import { ThemePicker } from "./theme-picker";
 
 export const applicationActionClassName = "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-stone-600 transition-colors hover:bg-black/5 hover:text-stone-950 disabled:cursor-not-allowed disabled:opacity-40 dark:text-stone-300 dark:hover:bg-white/10 dark:hover:text-white [&_svg]:size-4";
 
@@ -30,6 +31,7 @@ export function registerBuiltinApplicationActions() {
                         ctx.scope.signal.throwIfAborted();
                         useConfigStore.getState().openConfigDialog(false);
                     } },
+                    { id: "builtin:palette", type: "content", title: "主题", content: <ThemePicker className={applicationActionClassName} style={style} /> },
                     { id: "builtin:theme", type: "content", title: themeTitle, content: <AnimatedThemeToggler theme={theme} signal={ctx.scope.signal} onThemeChange={(next) => {
                         ctx.scope.signal.throwIfAborted();
                         useThemeStore.getState().setTheme(next);

@@ -90,7 +90,7 @@ export default function LoginPage({ onSignedIn, onBack }: { onSignedIn: (user: S
 
     return (
         <div className="flex h-screen flex-col overflow-y-auto bg-background text-foreground">
-            <main className="flex flex-1 items-center justify-center bg-background bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] px-6 py-10 [background-size:16px_16px] dark:bg-[radial-gradient(rgba(245,245,244,.16)_1px,transparent_1px)]">
+            <main className="flex flex-1 items-center justify-center bg-background app-dot-background px-6 py-10 [background-size:16px_16px]">
                 <section className="w-full max-w-sm rounded-xl border border-stone-200 bg-white p-8 shadow-sm dark:border-stone-800 dark:bg-stone-900">
                     <div className="mx-auto mb-5 flex size-11 items-center justify-center rounded-lg bg-stone-950 text-white dark:bg-stone-100 dark:text-stone-950">
                         <BrandLogo className="size-7.5" />
