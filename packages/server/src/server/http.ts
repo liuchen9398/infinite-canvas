@@ -17,6 +17,7 @@ import { mountPricing } from "./pricing.js";
 import { mountUsage } from "./usage.js";
 import { mountAudit, writeAudit } from "./audit.js";
 import { createRegistrationService, mountRegistration } from "./registration.js";
+import { checkLock, clearFailures, consumeWindow, recordFailure } from "./rate-limit.js";
 import { mountAccount } from "./account.js";
 import { mountAdminUsers } from "./admin-users.js";
 import { mountShares } from "./shares.js";
@@ -50,6 +51,16 @@ function requireLogin(path: string): boolean {
     // 公开分享本身就是发给没登录的人的。
     if (path.startsWith("/api/public/")) return false;
     return path === "/mcp" || path.startsWith("/api/") || path.startsWith("/canvas/");
+}
+
+/**
+ * 取客户端 IP。CF 隧道会带 CF-Connecting-IP，frp 线路是裸 TCP 转发、没有可信来源，
+ * 因此 frp 的 IP 桶只能当软限制，真正的兜底是全局桶。
+ */
+function clientIpOf(req: Request): string {
+    const header = req.headers["cf-connecting-ip"] ?? req.headers["x-forwarded-for"];
+    const raw = Array.isArray(header) ? header[0] : header;
+    return (raw ?? "").split(",")[0].trim();
 }
 
 export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession, options?: {
@@ -145,16 +156,32 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
         app.post("/api/auth/login", express.json({ limit: "8kb" }), async (req: Request, res: Response) => {
             const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
             const password = typeof req.body?.password === "string" ? req.body.password : "";
+            // 按用户名计失败次数：不依赖客户端 IP，frp 线路也能挡住爆破。
+            const lockKey = username ? `login:${username.toLowerCase()}` : "";
+            if (lockKey) {
+                const gate = checkLock(lockKey);
+                if (gate.locked) return void res.status(429).json({ ok: false, error: { code: "TOO_MANY_ATTEMPTS", message: `登录尝试过于频繁，请 ${gate.retryAfterSeconds} 秒后再试。` } });
+            }
             const user = username && password ? users!.findByUsername(username) : null;
-            // 用户名不存在与密码错误返回同一提示，避免枚举账号。
+            // 用户名不存在与密码错误返回同一提示，避免枚举账号；两者都计入失败次数。
             if (!user || user.disabled || !(await verifyPasswordAsync(password, user.passwordHash))) {
+                if (lockKey) recordFailure(lockKey);
                 return void res.status(401).json({ ok: false, error: { code: "INVALID_CREDENTIALS", message: "用户名或密码不正确。" } });
             }
+            if (lockKey) clearFailures(lockKey);
             signIn(res, user);
         });
         app.post("/api/auth/register", express.json({ limit: "8kb" }), async (req: Request, res: Response) => {
             const mode = registration?.mode() ?? (registerEnabled ? "open" : "closed");
             if (mode === "closed") return void res.status(403).json({ ok: false, error: { code: "REGISTER_DISABLED", message: "当前未开放注册。" } });
+            // 注册防刷：每来源 IP 每小时 5 次（仅 CF 线路有可信 IP），全局每小时 20 次兜底。
+            const ip = clientIpOf(req);
+            if (ip) {
+                const perIp = consumeWindow(`register:ip:${ip}`, 5, 60 * 60_000);
+                if (perIp.locked) return void res.status(429).json({ ok: false, error: { code: "TOO_MANY_ATTEMPTS", message: "注册过于频繁，请稍后再试。" } });
+            }
+            const global = consumeWindow("register:global", 20, 60 * 60_000);
+            if (global.locked) return void res.status(429).json({ ok: false, error: { code: "TOO_MANY_ATTEMPTS", message: "注册过于频繁，请稍后再试。" } });
             const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
             const password = typeof req.body?.password === "string" ? req.body.password : "";
             if (!isValidUsername(username)) return void res.status(400).json({ ok: false, error: { code: "INVALID_USERNAME", message: "用户名需为 3–32 位字母、数字、下划线或连字符。" } });
