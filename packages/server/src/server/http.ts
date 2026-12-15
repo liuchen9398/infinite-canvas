@@ -17,7 +17,8 @@ import { mountPricing } from "./pricing.js";
 import { mountUsage } from "./usage.js";
 import { mountAudit, writeAudit } from "./audit.js";
 import { createRegistrationService, mountRegistration } from "./registration.js";
-import { checkLock, clearFailures, consumeWindow, recordFailure } from "./rate-limit.js";
+import { checkLock, clearFailures, consumeWindow, failureCount, recordFailure } from "./rate-limit.js";
+import { createCaptcha, verifyCaptcha } from "./captcha.js";
 import { mountAccount } from "./account.js";
 import { mountAdminUsers } from "./admin-users.js";
 import { mountShares } from "./shares.js";
@@ -147,11 +148,22 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
             res.json({ ok: true, user: userView(user) });
         };
         const registerEnabled = process.env.REGISTER_ENABLED === "1";
+        // ALTCHA 验证码的 HMAC 密钥从会话密钥派生，不需要额外环境变量。
+        const captchaSecret = `${auth!.secret}:captcha`;
         // 注册模式与邀请码：默认看环境变量，管理员改过之后以数据库为准。
         const registration = options?.database ? createRegistrationService(options.database) : null;
         app.get("/api/auth/config", (_req: Request, res: Response) => {
             const mode = registration?.mode() ?? (registerEnabled ? "open" : "closed");
             res.json({ registerEnabled: mode !== "closed", registrationMode: mode, requireInvite: mode === "invite" });
+        });
+        // ALTCHA 挑战：前端组件 GET 这里拿挑战参数，点一下后在浏览器里算 PoW。
+        app.get("/api/auth/captcha", async (req: Request, res: Response) => {
+            const ip = clientIpOf(req);
+            if (ip) {
+                const gate = consumeWindow(`captcha:ip:${ip}`, 30, 60_000);
+                if (gate.locked) return void res.status(429).json({ error: { code: "TOO_MANY_ATTEMPTS", message: "验证码获取过于频繁，请稍后再试。" } });
+            }
+            res.json(await createCaptcha(captchaSecret));
         });
         app.post("/api/auth/login", express.json({ limit: "8kb" }), async (req: Request, res: Response) => {
             const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
@@ -160,12 +172,27 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
             const lockKey = username ? `login:${username.toLowerCase()}` : "";
             if (lockKey) {
                 const gate = checkLock(lockKey);
-                if (gate.locked) return void res.status(429).json({ ok: false, error: { code: "TOO_MANY_ATTEMPTS", message: `登录尝试过于频繁，请 ${gate.retryAfterSeconds} 秒后再试。` } });
+                if (gate.locked) return void res.status(429).json({ ok: false, error: { code: "TOO_MANY_ATTEMPTS", message: `登录尝试过于频繁，请 ${gate.retryAfterSeconds} 秒后再试。` }, captchaRequired: true });
+            }
+            // 同一用户名失败 3 次后要求滑块验证，再失败到 5 次才锁定。
+            const captchaRequired = lockKey ? failureCount(lockKey) >= 3 : false;
+            if (captchaRequired) {
+                const captchaPayload = typeof req.body?.captchaPayload === "string" ? req.body.captchaPayload : "";
+                if (!captchaPayload) {
+                    return void res.status(401).json({ ok: false, error: { code: "CAPTCHA_REQUIRED", message: "请先完成验证。" }, captchaRequired: true });
+                }
+                if (!(await verifyCaptcha(captchaPayload, captchaSecret))) {
+                    return void res.status(401).json({ ok: false, error: { code: "CAPTCHA_INVALID", message: "验证未通过，请重试。" }, captchaRequired: true });
+                }
             }
             const user = username && password ? users!.findByUsername(username) : null;
             // 用户名不存在与密码错误返回同一提示，避免枚举账号；两者都计入失败次数。
             if (!user || user.disabled || !(await verifyPasswordAsync(password, user.passwordHash))) {
-                if (lockKey) recordFailure(lockKey);
+                if (lockKey) {
+                    const state = recordFailure(lockKey);
+                    if (state.locked && options?.database) writeAudit(options.database, null, "login.lock", null, { username, retryAfterSeconds: state.retryAfterSeconds });
+                    return void res.status(401).json({ ok: false, error: { code: "INVALID_CREDENTIALS", message: "用户名或密码不正确。" }, captchaRequired: failureCount(lockKey) >= 3 });
+                }
                 return void res.status(401).json({ ok: false, error: { code: "INVALID_CREDENTIALS", message: "用户名或密码不正确。" } });
             }
             if (lockKey) clearFailures(lockKey);
@@ -182,6 +209,10 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
             }
             const global = consumeWindow("register:global", 20, 60 * 60_000);
             if (global.locked) return void res.status(429).json({ ok: false, error: { code: "TOO_MANY_ATTEMPTS", message: "注册过于频繁，请稍后再试。" } });
+            // 验证码校验放在查重之前，防止不带验证码的请求用来探测用户名。
+            const captchaPayload = typeof req.body?.captchaPayload === "string" ? req.body.captchaPayload : "";
+            if (!captchaPayload) return void res.status(400).json({ ok: false, error: { code: "CAPTCHA_REQUIRED", message: "请先完成验证。" } });
+            if (!(await verifyCaptcha(captchaPayload, captchaSecret))) return void res.status(400).json({ ok: false, error: { code: "CAPTCHA_INVALID", message: "验证未通过，请重试。" } });
             const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
             const password = typeof req.body?.password === "string" ? req.body.password : "";
             if (!isValidUsername(username)) return void res.status(400).json({ ok: false, error: { code: "INVALID_USERNAME", message: "用户名需为 3–32 位字母、数字、下划线或连字符。" } });

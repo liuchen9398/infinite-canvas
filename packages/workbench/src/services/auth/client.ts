@@ -17,7 +17,8 @@ export type MeResult = { status: "signed-in"; user: SessionUser } | { status: "s
 export type RegistrationMode = "closed" | "open" | "invite";
 export type AuthConfig = { registerEnabled: boolean; registrationMode: RegistrationMode; requireInvite: boolean };
 
-type AuthorizeResult = { ok: true; user: SessionUser } | { ok: false; message: string; code?: string };
+type AuthorizeResult = { ok: true; user: SessionUser } | { ok: false; message: string; code?: string; captchaRequired?: boolean };
+type CaptchaProof = { captchaPayload: string };
 
 /** 结构对不上说明前后端版本不匹配，宁可当成未登录也别带着半个身份进应用。 */
 function parseUser(value: Partial<SessionUser> | undefined): SessionUser | null {
@@ -60,7 +61,7 @@ export async function fetchAuthConfig(): Promise<AuthConfig> {
     }
 }
 
-async function authorize(path: "/api/auth/login" | "/api/auth/register", credentials: { username: string; password: string; inviteCode?: string }): Promise<AuthorizeResult> {
+async function authorize(path: "/api/auth/login" | "/api/auth/register", credentials: { username: string; password: string; inviteCode?: string } & Partial<CaptchaProof>): Promise<AuthorizeResult> {
     try {
         const response = await fetch(path, {
             method: "POST",
@@ -68,7 +69,7 @@ async function authorize(path: "/api/auth/login" | "/api/auth/register", credent
             headers: { "content-type": "application/json" },
             body: JSON.stringify(credentials),
         });
-        const data = (await response.json().catch(() => null)) as { ok?: unknown; user?: Partial<SessionUser>; error?: { code?: unknown; message?: unknown } } | null;
+        const data = (await response.json().catch(() => null)) as { ok?: unknown; user?: Partial<SessionUser>; error?: { code?: unknown; message?: unknown }; captchaRequired?: unknown } | null;
         if (response.ok && data?.ok !== false) {
             const user = parseUser(data?.user);
             return user ? { ok: true, user } : { ok: false, message: "登录失败，请稍后重试。" };
@@ -81,18 +82,18 @@ async function authorize(path: "/api/auth/login" | "/api/auth/register", credent
             : response.status === 401
                 ? "用户名或密码不正确。"
                 : "操作失败，请稍后重试。";
-        return { ok: false, message, code };
+        return { ok: false, message, code, captchaRequired: data?.captchaRequired === true || code === "CAPTCHA_REQUIRED" || code === "CAPTCHA_INVALID" };
     } catch {
         return { ok: false, message: "无法连接到服务，请稍后重试。" };
     }
 }
 
-export function signIn(username: string, password: string): Promise<AuthorizeResult> {
-    return authorize("/api/auth/login", { username, password });
+export function signIn(username: string, password: string, captcha?: CaptchaProof): Promise<AuthorizeResult> {
+    return authorize("/api/auth/login", { username, password, ...(captcha ?? {}) });
 }
 
-export function register(username: string, password: string, inviteCode?: string): Promise<AuthorizeResult> {
-    return authorize("/api/auth/register", { username, password, ...(inviteCode ? { inviteCode } : {}) });
+export function register(username: string, password: string, inviteCode?: string, captcha?: CaptchaProof): Promise<AuthorizeResult> {
+    return authorize("/api/auth/register", { username, password, ...(inviteCode ? { inviteCode } : {}), ...(captcha ?? {}) });
 }
 
 export async function signOut(): Promise<void> {

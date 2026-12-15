@@ -5,6 +5,7 @@ import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { Input } from "@infinite-canvas/plugin-sdk/ui/input";
 import { Label } from "@infinite-canvas/plugin-sdk/ui/label";
 
+import { CaptchaWidget, type CaptchaProof } from "../../components/captcha/captcha-widget";
 import { fetchAuthConfig, register, signIn, type SessionUser } from "../../services/auth/client";
 
 type Mode = "sign-in" | "sign-up";
@@ -25,6 +26,9 @@ export default function LoginPage({ onSignedIn, onBack }: { onSignedIn: (user: S
     const [requireInvite, setRequireInvite] = useState(false);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [captchaRequired, setCaptchaRequired] = useState(false);
+    const [captcha, setCaptcha] = useState<CaptchaProof | null>(null);
+    const [captchaKey, setCaptchaKey] = useState(0);
 
     // 注册入口由服务端开关决定，关着就完全不出现在界面上；邀请码模式还要多一个输入框。
     useEffect(() => {
@@ -43,7 +47,14 @@ export default function LoginPage({ onSignedIn, onBack }: { onSignedIn: (user: S
         setConfirm("");
         setInviteCode("");
         setError(null);
+        setCaptchaRequired(false);
+        setCaptcha(null);
+        setCaptchaKey((key) => key + 1);
     }
+
+    const signingUp = mode === "sign-up";
+    // 注册始终要滑块；登录只在同一用户名失败 3 次后由服务端要求。
+    const showCaptcha = signingUp || captchaRequired;
 
     async function submit(event: React.FormEvent) {
         event.preventDefault();
@@ -56,19 +67,26 @@ export default function LoginPage({ onSignedIn, onBack }: { onSignedIn: (user: S
             if (password !== confirm) return void setError("两次输入的密码不一致。");
             if (requireInvite && !inviteCode.trim()) return void setError("请填写邀请码。");
         }
+        if (showCaptcha && !captcha) return void setError("请先完成滑块验证。");
         setPending(true);
         setError(null);
-        const result = mode === "sign-in" ? await signIn(name, password) : await register(name, password, inviteCode.trim());
+        const result = mode === "sign-in"
+            ? await signIn(name, password, showCaptcha ? captcha ?? undefined : undefined)
+            : await register(name, password, inviteCode.trim(), showCaptcha ? captcha ?? undefined : undefined);
         setPending(false);
-        if (result.ok) onSignedIn(result.user);
-        else setError(result.message);
+        if (result.ok) { onSignedIn(result.user); return; }
+        setError(result.message);
+        if (result.captchaRequired) {
+            setCaptchaRequired(true);
+            setCaptcha(null);
+            setCaptchaKey((key) => key + 1);
+        }
     }
 
-    const signingUp = mode === "sign-up";
-    const disabled = pending || !username.trim() || !password || (signingUp && (!confirm || (requireInvite && !inviteCode.trim())));
+    const disabled = pending || !username.trim() || !password || (signingUp && (!confirm || (requireInvite && !inviteCode.trim()))) || (showCaptcha && !captcha);
 
     return (
-        <div className="flex h-screen flex-col bg-background text-foreground">
+        <div className="flex h-screen flex-col overflow-y-auto bg-background text-foreground">
             <main className="flex flex-1 items-center justify-center bg-background bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] px-6 py-10 [background-size:16px_16px] dark:bg-[radial-gradient(rgba(245,245,244,.16)_1px,transparent_1px)]">
                 <section className="w-full max-w-sm rounded-xl border border-stone-200 bg-white p-8 shadow-sm dark:border-stone-800 dark:bg-stone-900">
                     <div className="mx-auto mb-5 flex size-11 items-center justify-center rounded-lg bg-stone-950 text-white dark:bg-stone-100 dark:text-stone-950">
@@ -133,6 +151,8 @@ export default function LoginPage({ onSignedIn, onBack }: { onSignedIn: (user: S
                                 />
                             </div>
                         ) : null}
+
+                        {showCaptcha ? <CaptchaWidget key={captchaKey} onChange={setCaptcha} /> : null}
 
                         {error ? (
                             <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs leading-5 text-red-600 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400">

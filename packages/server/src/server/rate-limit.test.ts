@@ -7,6 +7,8 @@ import { once } from "node:events";
 import type { Server } from "node:http";
 
 import { checkLock, clearFailures, consumeWindow, recordFailure, resetRateLimits } from "./rate-limit.js";
+import { resetCaptchas } from "./captcha.js";
+import { createChallenge, solveChallenge } from "altcha-lib/v1";
 import { createCanvasHttpApp } from "./http.js";
 import { CanvasSession } from "../canvas/session.js";
 import { SqliteStorage } from "../storage/sqlite-storage.js";
@@ -51,8 +53,25 @@ test("固定窗口限流到点拒绝，窗口过期恢复", () => {
     assert.equal(consumeWindow("register:ip:1.2.3.4", 3, 60_000, t0 + 60_000).locked, false);
 });
 
+async function captchaProof() {
+    const challenge = await createChallenge({ algorithm: "SHA-256", hmacKey: "test-secret:captcha", maxNumber: 20_000 });
+    const { promise } = solveChallenge(challenge.challenge, challenge.salt, challenge.algorithm, challenge.maxnumber);
+    const solution = await promise;
+    if (!solution) throw new Error("challenge not solved");
+    return {
+        captchaPayload: Buffer.from(JSON.stringify({
+            algorithm: challenge.algorithm,
+            challenge: challenge.challenge,
+            number: solution.number,
+            salt: challenge.salt,
+            signature: challenge.signature,
+        })).toString("base64"),
+    };
+}
+
 async function fixture(t: TestContext) {
     resetRateLimits();
+    resetCaptchas();
     const directory = await mkdtemp(path.join(tmpdir(), "canvas-rate-limit-"));
     const db = SqliteStorage.openDatabase(directory);
     const users = createUserRepository(db);
@@ -90,8 +109,16 @@ async function fixture(t: TestContext) {
 
 test("同一用户名连续失败 5 次后登录被锁，返回 429", async (t) => {
     const { post } = await fixture(t);
-    for (let i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
         const wrong = await post("/api/auth/login", { username: "alice", password: "wrong-password" });
+        assert.equal(wrong.status, 401);
+    }
+    // 第 3 次失败后要求滑块：不带滑块返回 CAPTCHA_REQUIRED，不增加失败次数。
+    const needCaptcha = await post("/api/auth/login", { username: "alice", password: "wrong-password" });
+    assert.equal(needCaptcha.status, 401);
+    assert.equal(((await needCaptcha.json()) as { error: { code: string } }).error.code, "CAPTCHA_REQUIRED");
+    for (let i = 0; i < 2; i += 1) {
+        const wrong = await post("/api/auth/login", { username: "alice", password: "wrong-password", ...(await captchaProof()) });
         assert.equal(wrong.status, 401);
     }
     const blocked = await post("/api/auth/login", { username: "alice", password: "password123" });
@@ -101,9 +128,10 @@ test("同一用户名连续失败 5 次后登录被锁，返回 429", async (t) 
 
 test("登录成功会清空失败计数，不会误锁", async (t) => {
     const { post } = await fixture(t);
-    for (let i = 0; i < 4; i += 1) assert.equal((await post("/api/auth/login", { username: "alice", password: "wrong-password" })).status, 401);
-    assert.equal((await post("/api/auth/login", { username: "alice", password: "password123" })).status, 200);
-    for (let i = 0; i < 4; i += 1) assert.equal((await post("/api/auth/login", { username: "alice", password: "wrong-password" })).status, 401);
+    for (let i = 0; i < 3; i += 1) assert.equal((await post("/api/auth/login", { username: "alice", password: "wrong-password" })).status, 401);
+    // 失败 3 次后带滑块 + 正确密码可以登录成功并清零。
+    assert.equal((await post("/api/auth/login", { username: "alice", password: "password123", ...(await captchaProof()) })).status, 200);
+    for (let i = 0; i < 2; i += 1) assert.equal((await post("/api/auth/login", { username: "alice", password: "wrong-password" })).status, 401);
     assert.equal((await post("/api/auth/login", { username: "alice", password: "password123" })).status, 200);
 });
 
@@ -111,13 +139,13 @@ test("同一 IP 注册超过 5 次后返回 429", async (t) => {
     const { post } = await fixture(t);
     const headers = { "cf-connecting-ip": "203.0.113.9" };
     for (let i = 0; i < 5; i += 1) {
-        const created = await post("/api/auth/register", { username: `newuser${i}`, password: "password123" }, headers);
+        const created = await post("/api/auth/register", { username: `newuser${i}`, password: "password123", ...(await captchaProof()) }, headers);
         assert.equal(created.status, 200);
     }
-    const limited = await post("/api/auth/register", { username: "newuser9", password: "password123" }, headers);
+    const limited = await post("/api/auth/register", { username: "newuser9", password: "password123", ...(await captchaProof()) }, headers);
     assert.equal(limited.status, 429);
     assert.equal(((await limited.json()) as { error: { code: string } }).error.code, "TOO_MANY_ATTEMPTS");
     // 换一个 IP 仍然可以注册，说明是按 IP 桶而不是直接锁死所有人。
-    const other = await post("/api/auth/register", { username: "newuser9", password: "password123" }, { "cf-connecting-ip": "203.0.113.10" });
+    const other = await post("/api/auth/register", { username: "newuser9", password: "password123", ...(await captchaProof()) }, { "cf-connecting-ip": "203.0.113.10" });
     assert.equal(other.status, 200);
 });

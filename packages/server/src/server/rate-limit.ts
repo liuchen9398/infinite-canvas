@@ -49,6 +49,14 @@ export function clearFailures(key: string) {
     failures.delete(key);
 }
 
+/** 当前失败次数（用于决定是否要求验证码）。 */
+export function failureCount(key: string, now = Date.now()): number {
+    const entry = failures.get(key);
+    if (!entry) return 0;
+    if (now >= entry.lockedUntil && now - entry.lastAt > FAILURE_WINDOW_MS) return 0;
+    return entry.failures;
+}
+
 /** 固定窗口计数限流：超过 limit 返回 locked=true。 */
 export function consumeWindow(key: string, limit: number, windowMs: number, now = Date.now()): RateGate {
     const entry = windows.get(key);
