@@ -51,7 +51,10 @@ export function PromptDetailDialog({ prompt: selected, onClose, onCopy, onSaveAs
                     <div className="flex h-[calc(85vh_-_55px)] min-h-0 flex-col overflow-hidden">
                         <div className="shrink-0 space-y-3 pb-4">
                             {prompt.coverUrl
-                                ? <img src={prompt.coverUrl} alt={prompt.title} className="h-48 w-full rounded-lg object-cover sm:h-56" />
+                                // 示例图按原比例完整显示（不裁剪）：限最大高度，窄图居中、宽图不超出弹窗。
+                                ? <div className="flex justify-center overflow-hidden rounded-lg bg-stone-100 dark:bg-stone-900">
+                                    <img src={prompt.coverUrl} alt={prompt.title} className="max-h-[45vh] w-auto max-w-full rounded-lg object-contain" />
+                                </div>
                                 : <div className="grid h-48 w-full place-items-center rounded-lg bg-stone-100 text-stone-400 dark:bg-stone-900 dark:text-stone-600 sm:h-56"><FileText className="size-9" /></div>}
                             {prompt.referenceImageUrls.length > 1 && <div className="grid grid-cols-6 gap-2">
                                 {prompt.referenceImageUrls.filter((url) => url !== prompt.coverUrl).slice(0, 6).map((url) => (
