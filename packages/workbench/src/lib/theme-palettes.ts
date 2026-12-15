@@ -73,7 +73,6 @@ export function themePaletteVariables(id: ThemePaletteId, mode: "light" | "dark"
         `radial-gradient(72% 58% at 50% -8%, ${glowA}, transparent 72%)`,
         `radial-gradient(48% 42% at 100% 10%, ${glowB}, transparent 72%)`,
         `radial-gradient(44% 38% at 0% 96%, ${glowC}, transparent 72%)`,
-        `radial-gradient(${dot} 1px, transparent 1px)`,
     ].join(", ");
 
     const scale = light
@@ -142,7 +141,7 @@ export function themePaletteVariables(id: ThemePaletteId, mode: "light" | "dark"
         "--workbench-button-disabled-border": border,
         "--app-dot": dot,
         "--app-bg-image": backgroundImage,
-        "--app-bg-size": "auto, auto, auto, var(--app-dot-size, 16px) var(--app-dot-size, 16px)",
+        "--app-bg-size": "auto, auto, auto",
         "--canvas-canvas-background": canvasBackground,
         "--canvas-canvas-dot": light ? hsl(hue, 16, 45, 28) : hsl(hue, 40, 85, 24),
         "--canvas-canvas-line": light ? hsl(hue, 16, 45, 12) : hsl(hue, 40, 85, 10),
