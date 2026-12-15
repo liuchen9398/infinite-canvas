@@ -4,7 +4,10 @@
 
 export type SessionUser = {
     id: string;
+    /** 登录用户名，固定不可修改。 */
     username: string;
+    /** 展示昵称；未设置时为 null，界面回退显示用户名。 */
+    nickname?: string | null;
     role: "user" | "admin";
     /** 可用积分；服务端未启用积分时为 null。 */
     credits?: number | null;
@@ -28,6 +31,7 @@ function parseUser(value: Partial<SessionUser> | undefined): SessionUser | null 
     return {
         id: value.id,
         username: value.username,
+        nickname: typeof value.nickname === "string" && value.nickname ? value.nickname : null,
         role: value.role === "admin" ? "admin" : "user",
         credits: typeof value.credits === "number" ? value.credits : null,
         mustChangePassword: value.mustChangePassword === true,
@@ -127,8 +131,8 @@ export async function changePassword(currentPassword: string, newPassword: strin
     }
 }
 
-/** 更新资料：用户名和头像（base64 dataURL，null 表示清除头像）。 */
-export async function updateProfile(payload: { username?: string; avatar?: string | null }): Promise<AuthorizeResult> {
+/** 更新资料：昵称（空字符串/null 清除，回退显示登录用户名）和头像（base64 dataURL，null 表示清除头像）。 */
+export async function updateProfile(payload: { nickname?: string | null; avatar?: string | null }): Promise<AuthorizeResult> {
     try {
         const response = await fetch("/api/auth/profile", {
             method: "PUT",

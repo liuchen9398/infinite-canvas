@@ -29,6 +29,7 @@ export function AccountMenu({ className, style }: { className?: string; style?: 
     const [profileOpen, setProfileOpen] = useState(false);
     if (!user) return null;
 
+    const displayName = user.nickname || user.username;
     const credits = typeof user.credits === "number" ? user.credits : null;
 
     // 打开菜单时刷新一次：积分在别处生成后就会变，登录时拿到的那份会过时。
@@ -50,7 +51,7 @@ export function AccountMenu({ className, style }: { className?: string; style?: 
         <>
             <Popover onOpenChange={(open) => { if (open) void refresh(); }}>
                 <PopoverTrigger asChild>
-                    <button type="button" className={cn(actionButtonClassName, className)} style={style} aria-label={`账号 ${user.username}`} title={user.username}>
+                    <button type="button" className={cn(actionButtonClassName, className)} style={style} aria-label={`账号 ${displayName}`} title={displayName}>
                         {user.avatarUrl ? <img src={user.avatarUrl} alt="" className="size-6 rounded-full object-cover" /> : <UserRound aria-hidden />}
                     </button>
                 </PopoverTrigger>
@@ -58,8 +59,8 @@ export function AccountMenu({ className, style }: { className?: string; style?: 
                     <div className="flex items-center gap-2">
                         <UserAvatar user={user} className="size-8 text-xs" />
                         <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-medium leading-5">{user.username}</p>
-                            <p className="text-[11px] leading-4 text-stone-500 dark:text-stone-400">{user.role === "admin" ? "管理员" : "成员"}</p>
+                            <p className="truncate text-sm font-medium leading-5">{displayName}</p>
+                            <p className="text-[11px] leading-4 text-stone-500 dark:text-stone-400">{user.role === "admin" ? "管理员" : "成员"}{user.nickname ? ` · @${user.username}` : ""}</p>
                         </div>
                     </div>
                     {credits !== null ? (

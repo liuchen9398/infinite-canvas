@@ -22,6 +22,7 @@ export function mountAdminUsers(app: Express, options: { users: UserRepository; 
     const view = (user: StoredUser) => ({
         id: user.id,
         username: user.username,
+        nickname: user.nickname,
         avatarUrl: user.avatarMime ? `/api/public/avatar/${encodeURIComponent(user.id)}?v=${user.avatarVersion}` : null,
         role: user.role,
         createdAt: user.createdAt,

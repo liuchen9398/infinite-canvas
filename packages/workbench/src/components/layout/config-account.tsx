@@ -91,8 +91,8 @@ export function ConfigAccount({ signal }: { signal: AbortSignal }) {
             <div className="flex min-w-0 items-center gap-2.5">
                 <UserAvatar user={user} className="size-9 text-sm" />
                 <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{user.username}</p>
-                    <p className="text-xs text-(--channel-secondary)">{user.role === "admin" ? "管理员" : "成员"}</p>
+                    <p className="truncate text-sm font-medium">{user.nickname || user.username}</p>
+                    <p className="text-xs text-(--channel-secondary)">{user.role === "admin" ? "管理员" : "成员"}{user.nickname ? ` · @${user.username}` : ""}</p>
                 </div>
             </div>
             <div className="flex items-center gap-1">

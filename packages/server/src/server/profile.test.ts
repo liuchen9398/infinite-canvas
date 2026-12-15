@@ -52,25 +52,39 @@ async function fixture(t: TestContext) {
     return { base, cookie: session.cookie, profile, login, users, user, db };
 }
 
-test("修改资料：用户名校验、重名拒绝，成功后可用新用户名登录且当前会话保留", async (t) => {
+test("修改资料：登录用户名不可改，昵称可设置、清空与校验", async (t) => {
     const { base, cookie, profile, login, user } = await fixture(t);
     assert.equal((await fetch(`${base}/api/auth/profile`, { method: "PUT", headers: { "content-type": "application/json" }, body: "{}" })).status, 401);
 
-    assert.equal((await profile(cookie, { username: "x" })).status, 400);
-    assert.equal((await profile(cookie, { username: "occupied" })).status, 409);
+    // 旧客户端/直接调用改登录用户名会被明确拒绝，避免误改登录凭据。
+    const rename = await profile(cookie, { username: "renamed_1" });
+    assert.equal(rename.status, 400);
+    assert.equal(((await rename.json()) as { error: { code: string } }).error.code, "USERNAME_IMMUTABLE");
+    assert.equal((await profile(cookie, { username: "admin" })).status, 400);
 
-    const changed = await profile(cookie, { username: "renamed_1" });
+    assert.equal((await profile(cookie, { nickname: "a".repeat(31) })).status, 400);
+    assert.equal((await profile(cookie, { nickname: "bad\nname" })).status, 400);
+
+    const changed = await profile(cookie, { nickname: "小画师" });
     assert.equal(changed.status, 200);
-    const body = (await changed.json()) as { user: { id: string; username: string; avatarUrl: string | null } };
+    const body = (await changed.json()) as { user: { id: string; username: string; nickname: string | null; avatarUrl: string | null } };
     assert.equal(body.user.id, user.id);
-    assert.equal(body.user.username, "renamed_1");
+    assert.equal(body.user.username, "tester");
+    assert.equal(body.user.nickname, "小画师");
     assert.equal(body.user.avatarUrl, null);
 
     const me = await fetch(`${base}/api/auth/me`, { headers: { cookie } });
     assert.equal(me.status, 200);
-    assert.equal(((await me.json()) as { user: { username: string } }).user.username, "renamed_1");
-    assert.equal((await login("tester", "password123")).status, 401);
-    assert.equal((await login("renamed_1", "password123")).status, 200);
+    const meBody = (await me.json()) as { user: { username: string; nickname: string | null } };
+    assert.equal(meBody.user.username, "tester");
+    assert.equal(meBody.user.nickname, "小画师");
+    // 登录仍只用原用户名，昵称不能用来登录。
+    assert.equal((await login("tester", "password123")).status, 200);
+    assert.equal((await login("小画师", "password123")).status, 401);
+
+    const cleared = await profile(cookie, { nickname: "   " });
+    assert.equal(cleared.status, 200);
+    assert.equal(((await cleared.json()) as { user: { nickname: string | null } }).user.nickname, null);
 });
 
 test("修改资料：头像上传、版本号更新、公开读取与清除", async (t) => {

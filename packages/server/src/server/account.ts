@@ -46,7 +46,7 @@ export function mountAccount(app: Express, options: {
         }
         const payload = {
             exportedAt: new Date().toISOString(),
-            user: { id: user.id, username: user.username, role: user.role, createdAt: user.createdAt, balance: user.balance, quotaBytes: user.quotaBytes },
+            user: { id: user.id, username: user.username, nickname: user.nickname, role: user.role, createdAt: user.createdAt, balance: user.balance, quotaBytes: user.quotaBytes },
             usage: { bytes: (usage.get(user.id) as { bytes: number } | undefined)?.bytes ?? 0 },
             credits: ledger.all(user.id),
             records,

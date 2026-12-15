@@ -152,6 +152,7 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
         const userView = (user: StoredUser) => ({
             id: user.id,
             username: user.username,
+            nickname: user.nickname,
             role: user.role,
             credits: options?.creditsFor?.(user.id)?.available() ?? null,
             mustChangePassword: user.mustChangePassword,
@@ -285,20 +286,26 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
                 res.status(404).end();
             }
         });
-        // 用户改资料：用户名可改（3–32 位字母数字下划线连字符），头像可上传 PNG/JPG/WebP（≤1MB）或置 null 清除。
+        // 用户改资料：昵称（展示名）可改、头像可上传 PNG/JPG/WebP（≤1MB）或置 null 清除；登录用户名固定不可改。
         app.put("/api/auth/profile", express.json({ limit: "2mb" }), async (req: Request, res: Response) => {
             const current = (req as AuthedRequest).user;
             if (!current) return void res.status(401).json({ ok: false, error: { code: "UNAUTHORIZED", message: "请先登录。" } });
-            const body = (req.body ?? {}) as { username?: unknown; avatar?: unknown };
-
-            let nextUsername: string | null = null;
+            const body = (req.body ?? {}) as { username?: unknown; nickname?: unknown; avatar?: unknown };
             if (body.username !== undefined) {
-                const username = typeof body.username === "string" ? body.username.trim() : "";
-                if (!isValidUsername(username)) return void res.status(400).json({ ok: false, error: { code: "INVALID_USERNAME", message: "用户名需为 3–32 位字母、数字、下划线或连字符。" } });
-                if (username !== current.username) {
-                    const existing = users!.findByUsername(username);
-                    if (existing && existing.id !== current.id) return void res.status(409).json({ ok: false, error: { code: "USERNAME_TAKEN", message: "该用户名已被占用。" } });
-                    nextUsername = username;
+                return void res.status(400).json({ ok: false, error: { code: "USERNAME_IMMUTABLE", message: "登录用户名不可修改，请修改昵称；如页面是旧版本请刷新后重试。" } });
+            }
+
+            let nextNickname: string | null | undefined;
+            if (body.nickname !== undefined) {
+                if (body.nickname === null) {
+                    nextNickname = null;
+                } else if (typeof body.nickname === "string") {
+                    const nickname = body.nickname.trim();
+                    if (/[\u0000-\u001f\u007f]/.test(nickname)) return void res.status(400).json({ ok: false, error: { code: "INVALID_NICKNAME", message: "昵称不能包含换行或控制字符。" } });
+                    if (nickname.length > 30) return void res.status(400).json({ ok: false, error: { code: "NICKNAME_TOO_LONG", message: "昵称不能超过 30 个字符。" } });
+                    nextNickname = nickname || null;
+                } else {
+                    return void res.status(400).json({ ok: false, error: { code: "INVALID_NICKNAME", message: "昵称格式不正确。" } });
                 }
             }
 
@@ -331,17 +338,10 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
                 await rm(path.join(avatarDir, current.id), { force: true }).catch(() => undefined);
             }
 
-            let updated = current;
-            if (nextUsername !== null) {
-                const changed = users!.changeUsername(current.id, nextUsername);
-                if (!changed) return void res.status(409).json({ ok: false, error: { code: "USERNAME_TAKEN", message: "该用户名已被占用。" } });
-                updated = changed;
-            }
-            if (avatar !== undefined) {
-                users!.setAvatar(current.id, avatar === "clear" ? null : avatar.mime);
-                updated = users!.findById(current.id)!;
-            }
-            if (options?.database) writeAudit(options.database, current.id, "account.profile", current.id, { username: updated.username, hasAvatar: Boolean(updated.avatarMime) });
+            if (nextNickname !== undefined) users!.setNickname(current.id, nextNickname);
+            if (avatar !== undefined) users!.setAvatar(current.id, avatar === "clear" ? null : avatar.mime);
+            const updated = users!.findById(current.id)!;
+            if (options?.database) writeAudit(options.database, current.id, "account.profile", current.id, { username: updated.username, nickname: updated.nickname, hasAvatar: Boolean(updated.avatarMime) });
             res.json({ ok: true, user: userView(updated) });
         });
         // 余额明细：前端在生成按钮旁展示余额、进行中占用与今日对话次数。

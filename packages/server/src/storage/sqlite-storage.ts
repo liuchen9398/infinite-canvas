@@ -72,7 +72,8 @@ create table if not exists users (
   balance       integer not null default 0,
   must_change_password integer not null default 0,
   avatar_mime   text,
-  avatar_version integer not null default 0
+  avatar_version integer not null default 0,
+  nickname      text
 );
 
 create table if not exists model_pricing (
@@ -220,6 +221,8 @@ export class SqliteStorage implements WorkspaceStorage {
         // 自定义头像（后加）。
         if (!userColumns.has("avatar_mime")) db.exec("alter table users add column avatar_mime text");
         if (!userColumns.has("avatar_version")) db.exec("alter table users add column avatar_version integer not null default 0");
+        // 昵称与登录用户名分离（后加）。
+        if (!userColumns.has("nickname")) db.exec("alter table users add column nickname text");
     }
 
     /** 打开（或创建）数据目录下的 app.db，并应用 schema。 */

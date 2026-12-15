@@ -72,7 +72,7 @@ export function ConfigUsers() {
             {items.map((user) => <article key={user.id} className="flex items-center gap-3 rounded-lg border border-(--channel-line) px-3 py-2.5">
                 <UserAvatar user={user} className="size-8 text-xs" />
                 <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{user.username}</p>
+                    <p className="truncate text-sm font-medium">{user.nickname || user.username}{user.nickname ? <span className="ml-1.5 text-xs font-normal text-(--channel-secondary)">@{user.username}</span> : null}</p>
                     <p className="truncate text-xs text-(--channel-secondary)">
                         {user.role === "admin" ? "管理员" : "成员"}
                         <span className="mx-1.5 opacity-40">·</span>
