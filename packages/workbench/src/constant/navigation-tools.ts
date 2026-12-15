@@ -8,6 +8,10 @@ type NavigationTool = {
      */
     slug: string;
     /**
+     * 可选自定义跳转地址；未提供时按 `/${slug}` 生成。
+     */
+    path?: string;
+    /**
      * 导航显示名称。
      */
     label: string;

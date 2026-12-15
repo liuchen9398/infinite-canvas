@@ -66,8 +66,9 @@ export default function UserLayout({ children }: { children: ReactNode }) {
     const viewId = useId();
     const binding = usePluginViewScope(`navigation:${viewId}`);
     const layout = getSelectedLayout();
-    const catalog: NavigationEntry[] = tools.map(({ slug, label, icon: Icon }) => ({
-        id: slug, title: label, to: `/${slug}`, active: pathname.split("/")[1] === slug,
+    const catalog: NavigationEntry[] = tools.map(({ slug, path, label, icon: Icon }) => ({
+        id: slug, title: label, to: path ?? `/${slug}`,
+        active: path === "/" ? pathname === "/" : pathname.split("/")[1] === slug,
         icon: <Icon className="size-4" />,
     }));
     for (const { item, entry } of binding ? getPluginContributions(pages, binding) : []) {
