@@ -10,7 +10,7 @@ import { ChangePasswordForm } from "@workbench/components/account/change-passwor
 export default function SetPasswordPage({ user, onChanged, onSignOut }: { user: SessionUser; onChanged: (user: SessionUser) => void; onSignOut: () => void }) {
     return (
         <div className="flex h-screen flex-col bg-background text-foreground">
-            <main className="flex flex-1 items-center justify-center bg-background app-dot-background px-6 py-10 [background-size:16px_16px]">
+            <main className="flex flex-1 items-center justify-center bg-background app-dot-background px-6 py-10">
                 <section className="w-full max-w-sm rounded-xl border border-stone-200 bg-white p-8 shadow-sm dark:border-stone-800 dark:bg-stone-900">
                     <div className="mx-auto mb-5 flex size-11 items-center justify-center rounded-lg bg-stone-950 text-white dark:bg-stone-100 dark:text-stone-950">
                         <KeyRound aria-hidden className="size-5" />

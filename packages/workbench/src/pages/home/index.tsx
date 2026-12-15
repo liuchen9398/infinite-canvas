@@ -111,7 +111,7 @@ export default function HomePage() {
         }
     };
 
-    return <main className="h-full overflow-y-auto bg-background app-dot-background [background-size:16px_16px] text-foreground" onScroll={loadMorePrompts}>
+    return <main className="h-full overflow-y-auto bg-background app-dot-background text-foreground" onScroll={loadMorePrompts}>
         <div className="mx-auto w-full max-w-6xl px-6 pb-16 pt-12 sm:pt-16">
             <header className="text-center">
                 <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-[38px]">

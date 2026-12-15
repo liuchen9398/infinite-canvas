@@ -276,7 +276,14 @@
 
 @layer utilities {
     .app-dot-background {
-        background-image: radial-gradient(var(--app-dot) 1px, transparent 1px);
+        --app-dot-size: 16px;
+        background-color: var(--background);
+        background-image: var(--app-bg-image, radial-gradient(var(--app-dot) 1px, transparent 1px));
+        background-size: var(--app-bg-size, var(--app-dot-size) var(--app-dot-size));
+    }
+
+    .app-dot-background-spaced {
+        --app-dot-size: 20px;
     }
 
     .ai-title-aurora {

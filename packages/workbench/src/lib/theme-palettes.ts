@@ -49,22 +49,32 @@ export function themePaletteVariables(id: ThemePaletteId, mode: "light" | "dark"
     const hue = PALETTE_HUES[id];
     const light = mode === "light";
 
-    const foreground = light ? hsl(hue, 26, 12) : hsl(hue, 24, 95);
-    const background = light ? hsl(hue, 34, 97.2) : hsl(hue, 18, 8.5);
-    const card = light ? hsl(hue, 38, 99.2) : hsl(hue, 18, 12);
-    const popover = light ? hsl(hue, 38, 99.5) : hsl(hue, 18, 13.5);
-    const secondary = light ? hsl(hue, 28, 93.5) : hsl(hue, 15, 17);
-    const muted = light ? hsl(hue, 24, 93.5) : hsl(hue, 15, 17);
-    const mutedForeground = light ? hsl(hue, 12, 42) : hsl(hue, 12, 68);
-    const accent = light ? hsl(hue, 36, 91) : hsl(hue, 18, 20);
-    const border = light ? hsl(hue, 20, 86) : hsl(hue, 14, 23);
-    const input = light ? hsl(hue, 20, 86) : hsl(hue, 14, 26);
+    const foreground = light ? hsl(hue, 28, 12) : hsl(hue, 24, 95);
+    const background = light ? hsl(hue, 42, 94.5) : hsl(hue, 24, 8.5);
+    const card = light ? hsl(hue, 50, 99.2) : hsl(hue, 22, 12);
+    const popover = light ? hsl(hue, 50, 99.5) : hsl(hue, 22, 13.5);
+    const secondary = light ? hsl(hue, 34, 89) : hsl(hue, 18, 18);
+    const muted = light ? hsl(hue, 32, 89) : hsl(hue, 18, 18);
+    const mutedForeground = light ? hsl(hue, 14, 40) : hsl(hue, 14, 68);
+    const accent = light ? hsl(hue, 42, 86) : hsl(hue, 24, 21);
+    const border = light ? hsl(hue, 24, 82) : hsl(hue, 16, 25);
+    const input = light ? hsl(hue, 24, 82) : hsl(hue, 16, 28);
     const primary = light ? hsl(hue, 68, 44) : hsl(hue, 70, 62);
     const primaryForeground = light ? "#ffffff" : hsl(hue, 24, 10);
     const ring = light ? hsl(hue, 68, 48) : hsl(hue, 70, 60);
-    const sidebar = light ? hsl(hue, 30, 96) : hsl(hue, 18, 11);
-    const canvasBackground = light ? hsl(hue, 22, 95) : hsl(hue, 16, 7.8);
-    const dot = light ? hsl(hue, 16, 58, 22) : hsl(hue, 45, 85, 22);
+    const sidebar = light ? hsl(hue, 40, 92.5) : hsl(hue, 24, 10.5);
+    const canvasBackground = light ? hsl(hue, 32, 91.5) : hsl(hue, 22, 7.5);
+    const dot = light ? hsl(hue, 20, 50, 16) : hsl(hue, 45, 85, 18);
+    // 主题背景：柔和渐变光晕铺底，再叠一层很淡的点阵纹理，避免全页只有点点阵列。
+    const glowA = light ? hsl(hue, 88, 56, 22) : hsl(hue, 80, 60, 18);
+    const glowB = light ? hsl(hue + 30, 82, 58, 14) : hsl(hue + 30, 75, 55, 11);
+    const glowC = light ? hsl(hue - 30, 82, 58, 13) : hsl(hue - 30, 75, 55, 11);
+    const backgroundImage = [
+        `radial-gradient(72% 58% at 50% -8%, ${glowA}, transparent 72%)`,
+        `radial-gradient(48% 42% at 100% 10%, ${glowB}, transparent 72%)`,
+        `radial-gradient(44% 38% at 0% 96%, ${glowC}, transparent 72%)`,
+        `radial-gradient(${dot} 1px, transparent 1px)`,
+    ].join(", ");
 
     const scale = light
         ? [
@@ -131,6 +141,8 @@ export function themePaletteVariables(id: ThemePaletteId, mode: "light" | "dark"
         "--workbench-button-focus": `color-mix(in srgb, ${primary} 60%, ${card})`,
         "--workbench-button-disabled-border": border,
         "--app-dot": dot,
+        "--app-bg-image": backgroundImage,
+        "--app-bg-size": "auto, auto, auto, var(--app-dot-size, 16px) var(--app-dot-size, 16px)",
         "--canvas-canvas-background": canvasBackground,
         "--canvas-canvas-dot": light ? hsl(hue, 16, 45, 28) : hsl(hue, 40, 85, 24),
         "--canvas-canvas-line": light ? hsl(hue, 16, 45, 12) : hsl(hue, 40, 85, 10),

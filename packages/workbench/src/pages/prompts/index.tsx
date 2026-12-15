@@ -43,7 +43,7 @@ export default function PromptsPage() {
 
     return (
         <div className="flex h-full flex-col overflow-hidden bg-background text-stone-800 dark:text-stone-100">
-            <main className="min-h-0 flex-1 overflow-y-auto bg-background app-dot-background px-4 py-6 [background-size:16px_16px] sm:px-6 lg:py-8" onScroll={handleListScroll}>
+            <main className="min-h-0 flex-1 overflow-y-auto bg-background app-dot-background px-4 py-6 sm:px-6 lg:py-8" onScroll={handleListScroll}>
                 <div className="mx-auto max-w-7xl">
                     <div className="text-center">
                         <h1 className="text-2xl font-semibold text-stone-950 dark:text-stone-100">提示词中心</h1>

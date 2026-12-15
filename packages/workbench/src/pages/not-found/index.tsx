@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 export default function NotFound() {
     return (
         <div className="flex h-full flex-col overflow-hidden bg-background text-foreground">
-            <main className="flex h-full min-h-0 items-center justify-center overflow-y-auto bg-background app-dot-background px-6 py-10 text-stone-900 [background-size:16px_16px] dark:text-stone-100">
+            <main className="flex h-full min-h-0 items-center justify-center overflow-y-auto bg-background app-dot-background px-6 py-10 text-stone-900 dark:text-stone-100">
                 <section className="w-full max-w-md text-center">
                     <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-lg border border-stone-200 bg-white text-2xl font-semibold shadow-sm dark:border-stone-800 dark:bg-stone-900">404</div>
                     <h1 className="text-3xl font-semibold tracking-normal">页面不存在</h1>
