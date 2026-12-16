@@ -11,6 +11,7 @@ import { CanvasSession } from "../canvas/session.js";
 import { SqliteStorage } from "../storage/sqlite-storage.js";
 import { createUserRepository } from "./users.js";
 import { hashPasswordAsync } from "./auth.js";
+import { solveCaptchaPayload } from "./test-captcha.js";
 import { createCreditService } from "../credits/credits.js";
 import type { ModelTasks } from "../models/tasks.js";
 import type { PluginManager } from "../plugins/manager.js";
@@ -36,7 +37,7 @@ async function fixture(t: TestContext, limit: number) {
     await once(server, "listening");
     const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 
-    const login = await fetch(`${base}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "agentuser", password: "password123" }) });
+    const login = await fetch(`${base}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "agentuser", password: "password123", captchaPayload: await solveCaptchaPayload() }) });
     const cookie = login.headers.get("set-cookie")?.split(";")[0] ?? "";
     const withCookie = (pathname: string, init?: RequestInit) => fetch(base + pathname, { ...init, headers: { "content-type": "application/json", cookie, ...(init?.headers ?? {}) } });
     const agent = () => withCookie("/api/models/agent", {

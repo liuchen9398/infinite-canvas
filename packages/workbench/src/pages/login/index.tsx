@@ -29,7 +29,6 @@ export default function LoginPage({ onSignedIn, onBack }: { onSignedIn: (user: S
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const siteName = useSiteStore((state) => state.name);
-    const [captchaRequired, setCaptchaRequired] = useState(false);
     const [captcha, setCaptcha] = useState<CaptchaProof | null>(null);
     const [captchaKey, setCaptchaKey] = useState(0);
 
@@ -50,14 +49,11 @@ export default function LoginPage({ onSignedIn, onBack }: { onSignedIn: (user: S
         setConfirm("");
         setInviteCode("");
         setError(null);
-        setCaptchaRequired(false);
         setCaptcha(null);
         setCaptchaKey((key) => key + 1);
     }
 
     const signingUp = mode === "sign-up";
-    // 注册始终要滑块；登录只在同一用户名失败 3 次后由服务端要求。
-    const showCaptcha = signingUp || captchaRequired;
 
     async function submit(event: React.FormEvent) {
         event.preventDefault();
@@ -70,23 +66,21 @@ export default function LoginPage({ onSignedIn, onBack }: { onSignedIn: (user: S
             if (password !== confirm) return void setError("两次输入的密码不一致。");
             if (requireInvite && !inviteCode.trim()) return void setError("请填写邀请码。");
         }
-        if (showCaptcha && !captcha) return void setError("请先完成滑块验证。");
+        if (!captcha) return void setError("请先完成人机验证。");
         setPending(true);
         setError(null);
         const result = mode === "sign-in"
-            ? await signIn(name, password, showCaptcha ? captcha ?? undefined : undefined)
-            : await register(name, password, inviteCode.trim(), showCaptcha ? captcha ?? undefined : undefined);
+            ? await signIn(name, password, captcha)
+            : await register(name, password, inviteCode.trim(), captcha);
         setPending(false);
         if (result.ok) { onSignedIn(result.user); return; }
         setError(result.message);
-        if (result.captchaRequired) {
-            setCaptchaRequired(true);
-            setCaptcha(null);
-            setCaptchaKey((key) => key + 1);
-        }
+        // 验证 payload 一次有效，无论失败原因是什么都换一张新挑战。
+        setCaptcha(null);
+        setCaptchaKey((key) => key + 1);
     }
 
-    const disabled = pending || !username.trim() || !password || (signingUp && (!confirm || (requireInvite && !inviteCode.trim()))) || (showCaptcha && !captcha);
+    const disabled = pending || !username.trim() || !password || (signingUp && (!confirm || (requireInvite && !inviteCode.trim()))) || !captcha;
 
     return (
         <div className="flex h-screen flex-col overflow-y-auto bg-background text-foreground">
@@ -155,7 +149,7 @@ export default function LoginPage({ onSignedIn, onBack }: { onSignedIn: (user: S
                             </div>
                         ) : null}
 
-                        {showCaptcha ? <CaptchaWidget key={captchaKey} onChange={setCaptcha} /> : null}
+                        <CaptchaWidget key={captchaKey} onChange={setCaptcha} />
 
                         {error ? (
                             <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs leading-5 text-red-600 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400">

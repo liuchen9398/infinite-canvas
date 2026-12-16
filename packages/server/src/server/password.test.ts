@@ -11,6 +11,7 @@ import { CanvasSession } from "../canvas/session.js";
 import { SqliteStorage } from "../storage/sqlite-storage.js";
 import { createUserRepository } from "./users.js";
 import { hashPasswordAsync } from "./auth.js";
+import { solveCaptchaPayload } from "./test-captcha.js";
 import type { ModelTasks } from "../models/tasks.js";
 import type { PluginManager } from "../plugins/manager.js";
 
@@ -32,7 +33,7 @@ async function fixture(t: TestContext) {
     const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 
     const login = async (password: string) => {
-        const response = await fetch(`${base}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "tester", password }) });
+        const response = await fetch(`${base}/api/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "tester", password, captchaPayload: await solveCaptchaPayload() }) });
         return { status: response.status, body: (await response.json()) as { user: { mustChangePassword: boolean } }, cookie: response.headers.get("set-cookie")?.split(";")[0] ?? "" };
     };
     const me = (cookie: string) => fetch(`${base}/api/auth/me`, { headers: { cookie } });

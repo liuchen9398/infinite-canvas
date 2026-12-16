@@ -121,11 +121,8 @@ test("验证码挑战接口返回挑战参数，注册必须带正确 payload", 
     assert.equal(created.status, 200);
 });
 
-test("登录失败 3 次后必须带验证 payload 才能继续", async (t) => {
+test("每次登录都必须带验证 payload，首次请求也不例外", async (t) => {
     const { post } = await fixture(t);
-    for (let i = 0; i < 3; i += 1) {
-        assert.equal((await post("/api/auth/login", { username: "alice", password: "bad-password" })).status, 401);
-    }
     const noCaptcha = await post("/api/auth/login", { username: "alice", password: "password123" });
     assert.equal(noCaptcha.status, 401);
     const noBody = await noCaptcha.json() as { error: { code: string }; captchaRequired: boolean };
@@ -136,7 +133,12 @@ test("登录失败 3 次后必须带验证 payload 才能继续", async (t) => {
     assert.equal(invalid.status, 401);
     assert.equal(((await invalid.json()) as { error: { code: string } }).error.code, "CAPTCHA_INVALID");
 
-    const payload = await solveChallengePayload();
-    const ok = await post("/api/auth/login", { username: "alice", password: "password123", captchaPayload: payload });
+    const wrong = await post("/api/auth/login", { username: "alice", password: "bad-password", captchaPayload: await solveChallengePayload() });
+    assert.equal(wrong.status, 401);
+    const wrongBody = await wrong.json() as { error: { code: string }; captchaRequired: boolean };
+    assert.equal(wrongBody.error.code, "INVALID_CREDENTIALS");
+    assert.equal(wrongBody.captchaRequired, true);
+
+    const ok = await post("/api/auth/login", { username: "alice", password: "password123", captchaPayload: await solveChallengePayload() });
     assert.equal(ok.status, 200);
 });

@@ -23,6 +23,7 @@ import { workspaceBinding } from "@workbench/lib/plugins/registry";
 import { usePluginStore } from "@workbench/stores/use-plugin-store";
 import { usePluginViewScope } from "@workbench/hooks/use-plugin-view-scope";
 import { useSiteStore } from "@workbench/stores/use-site-store";
+import { useAuthStore } from "@workbench/stores/use-auth-store";
 import { BrandLogo } from "@workbench/components/ui/brand-logo";
 
 function BrandLink() {
@@ -58,6 +59,9 @@ function LayoutFrame({ entry, parentSignal, fallback, ...props }: Pick<PluginLay
 
 export default function UserLayout({ children }: { children: ReactNode }) {
     const tools = useContext(NavigationContext);
+    const authUser = useAuthStore((state) => state.user);
+    // Agent/MCP 桥接属于管理员（或本地单用户）能力；普通登录用户不建立连接。
+    const allowMcpBridge = !authUser || authUser.role === "admin";
     const { pathname } = useLocation();
     const canvas = useMatch("/canvas/:id");
     const extension = useMatch("/extensions/:pageId");
@@ -121,7 +125,7 @@ export default function UserLayout({ children }: { children: ReactNode }) {
             </div>
             {createPortal(children, pageRoot)}
             <StorageNotice>{(noticeOpen) => <AppConfigModal noticeOpen={noticeOpen} />}</StorageNotice>
-            <CanvasMcpBridge />
+            {allowMcpBridge ? <CanvasMcpBridge /> : null}
             <AgentPanel />
         </div>
     </NavigationCatalogContext.Provider>;

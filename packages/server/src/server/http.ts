@@ -189,16 +189,13 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
                 const gate = checkLock(lockKey);
                 if (gate.locked) return void res.status(429).json({ ok: false, error: { code: "TOO_MANY_ATTEMPTS", message: `登录尝试过于频繁，请 ${gate.retryAfterSeconds} 秒后再试。` }, captchaRequired: true });
             }
-            // 同一用户名失败 3 次后要求滑块验证，再失败到 5 次才锁定。
-            const captchaRequired = lockKey ? failureCount(lockKey) >= 3 : false;
-            if (captchaRequired) {
-                const captchaPayload = typeof req.body?.captchaPayload === "string" ? req.body.captchaPayload : "";
-                if (!captchaPayload) {
-                    return void res.status(401).json({ ok: false, error: { code: "CAPTCHA_REQUIRED", message: "请先完成验证。" }, captchaRequired: true });
-                }
-                if (!(await verifyCaptcha(captchaPayload, captchaSecret))) {
-                    return void res.status(401).json({ ok: false, error: { code: "CAPTCHA_INVALID", message: "验证未通过，请重试。" }, captchaRequired: true });
-                }
+            // 每次登录都必须通过人机验证；校验放在查用户之前，未验证的请求不消耗失败次数。
+            const captchaPayload = typeof req.body?.captchaPayload === "string" ? req.body.captchaPayload : "";
+            if (!captchaPayload) {
+                return void res.status(401).json({ ok: false, error: { code: "CAPTCHA_REQUIRED", message: "请先完成验证。" }, captchaRequired: true });
+            }
+            if (!(await verifyCaptcha(captchaPayload, captchaSecret))) {
+                return void res.status(401).json({ ok: false, error: { code: "CAPTCHA_INVALID", message: "验证未通过，请重试。" }, captchaRequired: true });
             }
             const user = username && password ? users!.findByUsername(username) : null;
             // 用户名不存在与密码错误返回同一提示，避免枚举账号；两者都计入失败次数。
@@ -206,9 +203,9 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
                 if (lockKey) {
                     const state = recordFailure(lockKey);
                     if (state.locked && options?.database) writeAudit(options.database, null, "login.lock", null, { username, retryAfterSeconds: state.retryAfterSeconds });
-                    return void res.status(401).json({ ok: false, error: { code: "INVALID_CREDENTIALS", message: "用户名或密码不正确。" }, captchaRequired: failureCount(lockKey) >= 3 });
+                    return void res.status(401).json({ ok: false, error: { code: "INVALID_CREDENTIALS", message: "用户名或密码不正确。" }, captchaRequired: true });
                 }
-                return void res.status(401).json({ ok: false, error: { code: "INVALID_CREDENTIALS", message: "用户名或密码不正确。" } });
+                return void res.status(401).json({ ok: false, error: { code: "INVALID_CREDENTIALS", message: "用户名或密码不正确。" }, captchaRequired: true });
             }
             if (lockKey) clearFailures(lockKey);
             signIn(res, user);
@@ -419,7 +416,7 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
         mountNetwork(app);
         app.use(["/api/models", "/api/channels", "/api/workspace-config"], express.json({ limit: Infinity }));
         app.use(express.json({ limit: "30mb" }));
-        mountPlugins(app, (req) => contextOf(req).plugins);
+        mountPlugins(app, (req) => contextOf(req).plugins, multiUser ? (req) => (req as AuthedRequest).user : undefined);
         // Agent 对话按人按天限次；必须注册在 mountModels 的路由之前。
         if (multiUser && options.database) {
             app.use("/api/models/agent", (req: Request, res: Response, next: NextFunction) => {
@@ -440,27 +437,34 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
         const current = (req as AuthedRequest).user;
         return options?.sessionFor && current ? options.sessionFor(current.id) : session;
     };
+    // Agent/MCP 连接属于管理员能力：多用户部署下普通登录用户不能读写画布桥接状态或调用工具。
+    // 本地单用户模式（multiUser=false）没有账户体系，保持原有行为。
+    const adminOnlyFeature = (req: Request, res: Response, next: NextFunction) => {
+        if (!multiUser) return next();
+        if ((req as AuthedRequest).user?.role === "admin") return next();
+        res.status(403).json({ ok: false, error: { code: "FORBIDDEN", message: "只有管理员可以访问此功能。" } });
+    };
     app.get("/health", (_req, res) => res.json(session.health()));
-    app.get("/config", (_req, res) => res.json({ ok: true, protocolVersion: AGENT_PROTOCOL_VERSION, url: config.url, mcp: config.mcp }));
-    app.post("/canvas/state", (req, res) => {
+    app.get("/config", adminOnlyFeature, (_req, res) => res.json({ ok: true, protocolVersion: AGENT_PROTOCOL_VERSION, url: config.url, mcp: config.mcp }));
+    app.post("/canvas/state", adminOnlyFeature, (req, res) => {
         sessionOf(req).updateState(req.query.clientId as string, req.body.snapshot, req.body.pluginTools === true);
         res.json({ ok: true });
     });
-    app.post("/canvas/activate", (req, res) => {
+    app.post("/canvas/activate", adminOnlyFeature, (req, res) => {
         sessionOf(req).activateClient(req.query.clientId as string);
         res.json({ ok: true });
     });
-    app.post("/canvas/result", (req, res) => {
+    app.post("/canvas/result", adminOnlyFeature, (req, res) => {
         const ok = sessionOf(req).resolveResult(req.query.clientId as string, req.body);
         res.status(ok ? 200 : 409).json({ ok });
     });
-    app.post("/api/tools/list", async (req, res) => {
+    app.post("/api/tools/list", adminOnlyFeature, async (req, res) => {
         res.json({ ok: true, result: await sessionOf(req).listPluginTools(req.body.clientId, req.body.projectId, requestSignal(res)) });
     });
-    app.post("/api/tools", async (req, res) => {
+    app.post("/api/tools", adminOnlyFeature, async (req, res) => {
         res.json({ ok: true, result: await sessionOf(req).callTool(req.body.name, req.body.input, req.body.clientId, req.body.projectId, requestSignal(res)) });
     });
-    app.post("/mcp", async (req, res) => {
+    app.post("/mcp", adminOnlyFeature, async (req, res) => {
         const targetClientId = req.headers["x-canvas-client-id"] as string | undefined;
         const projectId = req.headers["x-canvas-project-id"] as string | undefined;
         const connection = requestSignal(res);
@@ -501,6 +505,8 @@ export function mountEventSockets(http: Server, session: CanvasSession, storageF
             const payload = verifySessionToken(readCookie(req.headers.cookie, AUTH_COOKIE), auth.secret);
             const user = payload ? users.findById(payload.userId) : null;
             if (!user || user.disabled || user.tokenVersion !== payload!.tokenVersion) return void socket.destroy();
+            // /events 只服务于 Agent/MCP 桥接，普通登录用户不建立连接。
+            if (url.pathname === "/events" && user.role !== "admin") return void socket.destroy();
             userId = user.id;
         } else if (auth || !["127.0.0.1", "localhost", "[::1]"].includes(new URL(`http://${req.headers.host}`).hostname) || req.headers.origin !== `http://${req.headers.host}`) return void socket.destroy();
         sockets.handleUpgrade(req, socket, head, (client) => {

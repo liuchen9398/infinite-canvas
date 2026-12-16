@@ -109,30 +109,25 @@ async function fixture(t: TestContext) {
 
 test("同一用户名连续失败 5 次后登录被锁，返回 429", async (t) => {
     const { post } = await fixture(t);
-    for (let i = 0; i < 3; i += 1) {
-        const wrong = await post("/api/auth/login", { username: "alice", password: "wrong-password" });
-        assert.equal(wrong.status, 401);
-    }
-    // 第 3 次失败后要求滑块：不带滑块返回 CAPTCHA_REQUIRED，不增加失败次数。
+    // 不带验证码的请求在验证环节就被拒，不增加失败次数。
     const needCaptcha = await post("/api/auth/login", { username: "alice", password: "wrong-password" });
     assert.equal(needCaptcha.status, 401);
     assert.equal(((await needCaptcha.json()) as { error: { code: string } }).error.code, "CAPTCHA_REQUIRED");
-    for (let i = 0; i < 2; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
         const wrong = await post("/api/auth/login", { username: "alice", password: "wrong-password", ...(await captchaProof()) });
         assert.equal(wrong.status, 401);
     }
-    const blocked = await post("/api/auth/login", { username: "alice", password: "password123" });
+    const blocked = await post("/api/auth/login", { username: "alice", password: "password123", ...(await captchaProof()) });
     assert.equal(blocked.status, 429);
     assert.equal(((await blocked.json()) as { error: { code: string } }).error.code, "TOO_MANY_ATTEMPTS");
 });
 
 test("登录成功会清空失败计数，不会误锁", async (t) => {
     const { post } = await fixture(t);
-    for (let i = 0; i < 3; i += 1) assert.equal((await post("/api/auth/login", { username: "alice", password: "wrong-password" })).status, 401);
-    // 失败 3 次后带滑块 + 正确密码可以登录成功并清零。
+    for (let i = 0; i < 3; i += 1) assert.equal((await post("/api/auth/login", { username: "alice", password: "wrong-password", ...(await captchaProof()) })).status, 401);
     assert.equal((await post("/api/auth/login", { username: "alice", password: "password123", ...(await captchaProof()) })).status, 200);
-    for (let i = 0; i < 2; i += 1) assert.equal((await post("/api/auth/login", { username: "alice", password: "wrong-password" })).status, 401);
-    assert.equal((await post("/api/auth/login", { username: "alice", password: "password123" })).status, 200);
+    for (let i = 0; i < 2; i += 1) assert.equal((await post("/api/auth/login", { username: "alice", password: "wrong-password", ...(await captchaProof()) })).status, 401);
+    assert.equal((await post("/api/auth/login", { username: "alice", password: "password123", ...(await captchaProof()) })).status, 200);
 });
 
 test("同一 IP 注册超过 5 次后返回 429", async (t) => {
