@@ -70,8 +70,14 @@ export function mountStorage(app: Express, storageOf: (req: any) => WorkspaceSto
         res.json(await storageOf(req).cleanup());
     });
     app.post("/api/storage-inspection/open-folder", (req, res) => {
+        // 无图形界面的服务器/容器环境无法打开文件夹，明确报错而不是静默成功。
+        if (process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) {
+            return void res.status(409).json({ ok: false, error: { code: "OPEN_FOLDER_UNAVAILABLE", message: "当前部署环境无法打开文件夹。" } });
+        }
         const command = process.platform === "darwin" ? "open" : process.platform === "win32" ? "explorer" : "xdg-open";
-        spawn(command, [storageOf(req).directory], { detached: true, stdio: "ignore" }).unref();
+        const child = spawn(command, [storageOf(req).directory], { detached: true, stdio: "ignore" });
+        child.on("error", () => undefined);
+        child.unref();
         res.status(204).end();
     });
     app.get("/api/storage-inspection/:collection", async (req, res) => {

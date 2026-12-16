@@ -49,6 +49,18 @@ export function ConfigLocalStorage({ signal }: { signal: AbortSignal }) {
         await refresh();
     }
 
+    const canOpenFolder = Boolean(storageInspection.openFolder) && typeof window !== "undefined"
+        && ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
+
+    async function openFolder() {
+        try {
+            await storageInspection.openFolder!();
+        } catch (reason) {
+            console.error("打开存储文件夹失败", reason);
+            toast.error("无法打开存储文件夹，当前存储位于服务器端。", workbenchMessageOptions.error);
+        }
+    }
+
     useEffect(() => {
         void refresh();
     }, [refresh]);
@@ -62,10 +74,15 @@ export function ConfigLocalStorage({ signal }: { signal: AbortSignal }) {
         { label: "资产", bytes: assetBytes, percent: assetPercent, color: assetColor },
         { label: "其他", bytes: otherBytes, percent: otherPercent, color: otherColor },
     ];
-    const metrics = usage ? [
+    const quotaMode = usage?.quotaBytes !== undefined;
+    const metrics: { label: string; value: number | null; total?: number | "unlimited" | null; emptyText?: string }[] = usage ? [
         { label: "占用空间", value: usage.contentBytes, total: null },
-        { label: "已使用", value: usage.usedBytes, total: usage.totalBytes },
-        { label: "剩余空间", value: usage.availableBytes, total: null },
+        quotaMode
+            ? { label: "已使用", value: usage.usedBytes, total: usage.quotaBytes === null ? "unlimited" : usage.quotaBytes }
+            : { label: "已使用", value: usage.usedBytes, total: usage.totalBytes },
+        quotaMode && usage.quotaBytes === null
+            ? { label: "剩余空间", value: null, total: null, emptyText: "不限" }
+            : { label: "剩余空间", value: usage.availableBytes, total: null },
     ] : [];
 
     return (
@@ -78,7 +95,7 @@ export function ConfigLocalStorage({ signal }: { signal: AbortSignal }) {
                     <div className="flex items-center justify-between gap-4">
                         <h3 className="m-0 text-sm font-semibold">资产占用</h3>
                         <div className="flex items-center gap-1">
-                            {storageInspection.openFolder && <Button type="button" variant="ghost" onClick={() => void storageInspection.openFolder!()}><FolderOpen aria-hidden className="size-3.5" />打开存储文件夹</Button>}
+                            {canOpenFolder && <Button type="button" variant="ghost" onClick={() => void openFolder()}><FolderOpen aria-hidden className="size-3.5" />打开存储文件夹</Button>}
                             <ChannelRemoveConfirmation question="清理未使用的文件？" description="将删除没有被画布、资产、生成记录、聊天和插件使用的图片与音视频。已删除内容的撤销记录可能无法再恢复其中的文件。" onConfirm={cleanup}>
                                 <Button type="button" variant="ghost" disabled={loading}><Trash2 aria-hidden className="size-3.5" />清理未使用文件</Button>
                             </ChannelRemoveConfirmation>
@@ -112,8 +129,8 @@ export function ConfigLocalStorage({ signal }: { signal: AbortSignal }) {
                                 <div key={metric.label} className="min-w-0">
                                     <div className="text-xs text-(--storage-secondary)">{metric.label}</div>
                                     <div className="mt-0.5 flex items-baseline gap-1.5">
-                                        <span className="text-2xl font-semibold tracking-tight tabular-nums">{metric.value === null ? "—" : formatStorageBytes(metric.value)}</span>
-                                        {metric.value !== null && metric.total !== null && <span className="text-xs text-(--storage-tertiary) tabular-nums">/ {formatStorageBytes(metric.total)}</span>}
+                                        <span className="text-2xl font-semibold tracking-tight tabular-nums">{metric.value === null ? metric.emptyText ?? "—" : formatStorageBytes(metric.value)}</span>
+                                        {metric.value !== null && metric.total !== null && metric.total !== undefined && <span className="text-xs text-(--storage-tertiary) tabular-nums">/ {metric.total === "unlimited" ? "不限" : formatStorageBytes(metric.total)}</span>}
                                     </div>
                                 </div>
                             ))}

@@ -549,10 +549,24 @@ export class SqliteStorage implements WorkspaceStorage {
         const pluginFiles = await directorySize(path.join(this.blobs, "plugin-files"));
         categories.push({ id: "pluginPackages", ...storageCategoryInfo.pluginPackages, bytes: plugin.b + pluginFiles, records: plugin.n });
         const disk = await statfs(this.directory).catch(() => null);
-        return {
-            scope: "workspace",
+        // 多用户模式下存储页展示账号配额，而不是宿主机整块磁盘的占用。
+        const account = this.db.prepare("select quota_bytes as quota, coalesce((select bytes from usage where owner_id = users.id), 0) as used from users where id = ?").get(this.ownerId) as { quota: number | null; used: number } | undefined;
+        const base = {
+            scope: "workspace" as const,
             categories: [...categories, { id: "other", ...storageCategoryInfo.other, bytes: 0, records: 0 }],
             contentBytes: categories.reduce((sum, category) => sum + category.bytes, 0),
+        };
+        if (account) {
+            return {
+                ...base,
+                quotaBytes: account.quota,
+                usedBytes: account.used,
+                totalBytes: account.quota,
+                availableBytes: account.quota === null ? null : Math.max(0, account.quota - account.used),
+            };
+        }
+        return {
+            ...base,
             usedBytes: disk ? (disk.blocks - disk.bfree) * disk.bsize : 0,
             totalBytes: disk ? disk.blocks * disk.bsize : 0,
             availableBytes: disk ? disk.bavail * disk.bsize : 0,

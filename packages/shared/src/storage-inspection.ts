@@ -34,17 +34,21 @@ export type StorageUsage = {
      */
     contentBytes: number;
     /**
-     * 浏览器站点或所在磁盘的已用空间，无法获取时为 null。
+     * 浏览器站点、所在磁盘，或多用户模式下该账号的已用空间；无法获取时为 null。
      */
     usedBytes: number | null;
     /**
-     * 浏览器站点额度或所在磁盘容量，无法获取时为 null。
+     * 浏览器站点额度、所在磁盘容量，或多用户模式下该账号的存储配额；无法获取时为 null。
      */
     totalBytes: number | null;
     /**
      * 当前用户可用的空间，无法获取时为 null。
      */
     availableBytes: number | null;
+    /**
+     * 多用户模式下账号的存储配额（null 表示不限）；本地/单用户磁盘统计不返回此字段。
+     */
+    quotaBytes?: number | null;
     /**
      * 分类占用和可浏览内容。
      */
