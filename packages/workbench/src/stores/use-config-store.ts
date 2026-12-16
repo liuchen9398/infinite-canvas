@@ -386,6 +386,8 @@ function withChannels(config: AiConfig, channels: ModelChannel[]): AiConfig {
 function pickDefaultModel(config: AiConfig, capability: ModelCapability, current: string) {
     const options = selectableModelsByCapability(config, capability);
     const normalized = normalizeModelOptionValue(current, config.channels);
-    return current ? normalized : options[0] || "";
+    // 渠道尚未加载时保留原选择；渠道已就绪但原选择已失效（渠道/分组/模型被改过）时自动回退到第一个可用模型。
+    if (options.length) return options.includes(normalized) ? normalized : options[0];
+    return current ? normalized : "";
 }
 
