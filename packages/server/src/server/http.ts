@@ -107,6 +107,13 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
         const value = Number(process.env.AGENT_DAILY_LIMIT ?? 200);
         return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 200;
     })();
+    // 新注册用户的默认存储配额为 5 GiB，可用 SIGNUP_QUOTA_BYTES 覆盖。
+    const signupQuotaBytes = (() => {
+        const raw = process.env.SIGNUP_QUOTA_BYTES;
+        if (raw === undefined || raw.trim() === "") return 5 * 1024 ** 3;
+        const value = Number(raw);
+        return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 5 * 1024 ** 3;
+    })();
     const agentUsageOf = (userId: string): { used: number; limit: number } => {
         if (!options?.database) return { used: 0, limit: agentDailyLimit };
         const start = new Date();
@@ -239,7 +246,7 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
                 if (!code) return void res.status(400).json({ ok: false, error: { code: "INVITE_REQUIRED", message: "需要邀请码才能注册。" } });
                 if (!registration!.consumeInvite(code)) return void res.status(400).json({ ok: false, error: { code: "INVITE_INVALID", message: "邀请码无效、已用完或已过期。" } });
             }
-            const user = users!.create({ username, passwordHash: await hashPasswordAsync(password), mustChangePassword: false });
+            const user = users!.create({ username, passwordHash: await hashPasswordAsync(password), quotaBytes: signupQuotaBytes, mustChangePassword: false });
             if (!user) return void res.status(409).json({ ok: false, error: { code: "USERNAME_TAKEN", message: "该用户名已被占用。" } });
             if (options?.database) writeAudit(options.database, user.id, "register", user.id, { mode });
             options?.onUserRegistered?.(user);
