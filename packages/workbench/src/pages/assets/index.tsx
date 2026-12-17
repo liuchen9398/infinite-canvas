@@ -52,7 +52,6 @@ export default function AssetsPage() {
         downloads.current = controller;
         return () => { controller.abort(); if (downloads.current === controller) downloads.current = null; };
     }, []);
-    useEffect(() => { for (const asset of assets) if (asset.kind === "image") void loadImagePreview(asset.data.storageKey); }, [assets]);
     const [keyword, setKeyword] = useState("");
     const [kindFilter, setKindFilter] = useState<AssetKind | "all" | "folder">("all");
     const [sort, setSort] = useState<AssetSort>("newest");
@@ -108,6 +107,9 @@ export default function AssetsPage() {
 
     const visibleAssets = useMemo(() => filteredAssets.slice(0, visibleCount), [filteredAssets, visibleCount]);
     const hasMoreAssets = visibleCount < filteredAssets.length;
+
+    // 只预加载当前已渲染出来的图片缩略图；滚动加载下一批时再继续请求。
+    useEffect(() => { for (const asset of visibleAssets) if (asset.kind === "image") void loadImagePreview(asset.data.storageKey); }, [visibleAssets]);
 
     useEffect(() => {
         const target = loadMoreRef.current;
@@ -536,6 +538,10 @@ function AssetCard({ asset, selecting, selected, onSelect, onOpen, menuItems, on
                     <div className="flex aspect-[4/3] items-start overflow-hidden p-4 text-left text-sm leading-6 text-stone-700 dark:text-stone-300"><span className="line-clamp-6 whitespace-pre-wrap">{asset.data.content}</span></div>
                 ) : cover && cover !== failedCover ? (
                     <img src={cover} alt={asset.title} onError={() => setFailedCover(cover)} className="aspect-[4/3] w-full object-cover" />
+                ) : asset.kind === "image" && asset.data.storageKey ? (
+                    <div className="flex aspect-[4/3] items-center justify-center gap-2 bg-stone-100 p-5 text-center text-sm leading-6 text-stone-600 dark:bg-stone-900 dark:text-stone-300">
+                        <LoaderCircle aria-hidden className="size-4 animate-spin" />图片加载中…
+                    </div>
                 ) : (
                     <div className="flex aspect-[4/3] items-center justify-center bg-stone-100 p-5 text-center text-sm leading-6 text-stone-600 dark:bg-stone-900 dark:text-stone-300">
                         {asset.kind === "audio" ? "音频文件" : "暂无封面"}

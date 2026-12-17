@@ -50,7 +50,8 @@ export function StorageNotice({ children }: { children: (open: boolean) => React
     const open = Boolean(noticeKey) && dismissedNotice !== noticeKey;
     const { scope, copyProject, deleteProjects, creating } = useCanvasProjectActions(`storage-notice:${projectId ?? ""}:${noticeKey}:${open}`);
     useEffect(() => setDismissedNotice(""), [noticeKey]);
-    const title = deletionIssue ? "画布尚未删除完成" : projectIssue ? "画布尚未保存" : "暂时无法读取或保存";
+    const quotaExceeded = error?.code === "STORAGE_QUOTA_EXCEEDED";
+    const title = deletionIssue ? "画布尚未删除完成" : projectIssue ? "画布尚未保存" : quotaExceeded ? "存储空间已满" : "暂时无法读取或保存";
     const message = deletionIssue ? "画布尚未删除完成，请确认保存位置可用后重试删除。" : projectIssue ? "画布尚未保存，请确认保存位置可用后重试。" : loadError || error?.message;
     return <>
         {children(open || ownsFocus)}

@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { refreshDueSources } from "@workbench/services/api/prompts";
 import { usePromptSourceStore } from "@workbench/stores/use-prompt-source-store";
+import { useAuthStore } from "@workbench/stores/use-auth-store";
 
 const CHECK_INTERVAL_MS = 60_000;
 
@@ -10,9 +11,12 @@ const CHECK_INTERVAL_MS = 60_000;
 export function usePromptSourceScheduler() {
     const queryClient = useQueryClient();
     const intervalMinutes = usePromptSourceStore((state) => state.schedule.intervalMinutes);
+    const authUser = useAuthStore((state) => state.user);
 
     useEffect(() => {
         if (!intervalMinutes) return;
+        // 多用户模式下普通用户的素材列表已经走服务端检索，不需要在浏览器里定时拉取整份源 JSON。
+        if (authUser && authUser.role !== "admin") return;
         let running = false;
         const tick = async () => {
             if (running) return;
@@ -36,5 +40,5 @@ export function usePromptSourceScheduler() {
         void tick();
         const timer = window.setInterval(() => void tick(), CHECK_INTERVAL_MS);
         return () => window.clearInterval(timer);
-    }, [intervalMinutes, queryClient]);
+    }, [intervalMinutes, queryClient, authUser]);
 }

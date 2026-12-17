@@ -172,23 +172,55 @@ export function readImagePreview(storageKey: string) {
     return storage.previews.getItem<Blob>(storageKey);
 }
 
-/** 读取缩略图；缺失时用原图补建一次，别处导入的图片也能显示。 */
-export async function loadImagePreview(storageKey?: string) {
-    if (!storageKey) return undefined;
-    const cached = previewUrls.get(storageKey);
-    if (cached) return cached;
-    let preview = await storage.previews.getItem<Blob>(storageKey);
-    if (!preview) {
-        const original = await storage.images.getItem<Blob>(storageKey);
-        preview = original && await createImageThumbnail(original).catch(() => undefined) || null;
-        if (!preview) return undefined;
-        await storage.previews.setItem(storageKey, preview);
+// 页面一打开可能同时请求几十张缩略图；限制并发并合并同一 key 的重复请求，避免把隧道/家用带宽打满。
+const previewLoads = new Map<string, Promise<string | undefined>>();
+const previewQueue: Array<() => void> = [];
+let activePreviewLoads = 0;
+const MAX_PREVIEW_LOADS = 4;
+
+async function withPreviewSlot<T>(task: () => Promise<T>): Promise<T> {
+    if (activePreviewLoads >= MAX_PREVIEW_LOADS) await new Promise<void>((resolve) => previewQueue.push(resolve));
+    activePreviewLoads += 1;
+    try {
+        return await task();
+    } finally {
+        activePreviewLoads -= 1;
+        previewQueue.shift()?.();
     }
-    const url = previewUrls.get(storageKey) ?? URL.createObjectURL(preview);
-    previewUrls.set(storageKey, url);
-    previewRevision += 1;
-    previewListeners.forEach((listener) => listener());
-    return url;
+}
+
+/** 读取缩略图；缺失时用原图补建一次，别处导入的图片也能显示。 */
+export function loadImagePreview(storageKey?: string): Promise<string | undefined> {
+    if (!storageKey) return Promise.resolve(undefined);
+    const cached = previewUrls.get(storageKey);
+    if (cached) return Promise.resolve(cached);
+    const pending = previewLoads.get(storageKey);
+    if (pending) return pending;
+    const promise = withPreviewSlot(async () => {
+        const existing = previewUrls.get(storageKey);
+        if (existing) return existing;
+        let preview = await storage.previews.getItem<Blob>(storageKey);
+        if (!preview) {
+            const original = await storage.images.getItem<Blob>(storageKey);
+            preview = original && await createImageThumbnail(original).catch(() => undefined) || null;
+            if (!preview) return undefined;
+            await storage.previews.setItem(storageKey, preview);
+        } else if (preview.type !== "image/webp") {
+            // 旧版本留下的 PNG/JPEG 缩略图动辄几百 KB；在浏览器里重压成 WebP 并回写，后续访问直接变小图。
+            const optimized = await createImageThumbnail(preview).catch(() => undefined);
+            if (optimized && optimized.size < preview.size) {
+                preview = optimized;
+                await storage.previews.setItem(storageKey, optimized).catch((error) => console.error("[images] recompress preview", error));
+            }
+        }
+        const url = previewUrls.get(storageKey) ?? URL.createObjectURL(preview);
+        previewUrls.set(storageKey, url);
+        previewRevision += 1;
+        previewListeners.forEach((listener) => listener());
+        return url;
+    }).finally(() => previewLoads.delete(storageKey));
+    previewLoads.set(storageKey, promise);
+    return promise;
 }
 
 export async function imageToDataUrl(image: { url?: string; dataUrl?: string; storageKey?: string }, options?: ImageReadOptions) {

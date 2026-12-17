@@ -21,6 +21,7 @@ import { mountAudit, writeAudit } from "./audit.js";
 import { createRegistrationService, mountRegistration } from "./registration.js";
 import { mountSite } from "./site.js";
 import { mountPromptImages } from "./prompt-images.js";
+import { mountPromptLibrary } from "./prompt-library.js";
 import { checkLock, clearFailures, consumeWindow, failureCount, recordFailure } from "./rate-limit.js";
 import { createCaptcha, verifyCaptcha } from "./captcha.js";
 import { mountAccount } from "./account.js";
@@ -81,6 +82,8 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
     database?: DatabaseSync;
     /** 数据目录：注销账号时删除该用户的 blobs。 */
     dataDirectory?: string;
+    /** 随应用发布的内置提示词源目录（dist/ui/prompt-sources），用于服务端检索分页。 */
+    promptSourcesDirectory?: string;
     /** 按用户取存储：分享公开访问时以被分享者为所有者读取画布。 */
     storageFor?: (userId: string) => WorkspaceStorage;
     /** 系统渠道：所有人可用，按定价扣积分。每次调用重新取，管理员保存后立即生效。 */
@@ -397,6 +400,8 @@ export function createCanvasHttpApp(config: ServerConfig, session: CanvasSession
     }
     // 素材封面代理走公开接口：访客落地页也要能显示图，图床直连被掐时由 NAS 服务端转发。
     mountPromptImages(app);
+    // 内置提示词库由服务端检索并按页返回，避免每个访客/用户下载几 MB 的完整 JSON。
+    mountPromptLibrary(app, options?.promptSourcesDirectory);
     // 只为需要业务数据的请求解析上下文，静态资源和登录接口不建实例。
     app.use((req, _res, next) => {
         if (!options?.contextFor) return next();

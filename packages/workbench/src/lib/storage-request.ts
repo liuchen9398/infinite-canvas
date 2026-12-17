@@ -7,7 +7,7 @@ export async function requestStorage(path: string, init?: RequestInit, allowNotF
             if (response.status === 400) {
                 const body = await response.json().catch(() => null);
                 const code = body?.error?.code;
-                if (code === "STORAGE_FILE_EXISTS" || code === "STORAGE_INVALID" || code === "STORAGE_WORK_TIME_MISSING" || code === "STORAGE_CHAT_PROJECT_MISSING" || code === "STORAGE_CHAT_DELETED") throw new StorageError(code);
+                if (code === "STORAGE_FILE_EXISTS" || code === "STORAGE_INVALID" || code === "STORAGE_WORK_TIME_MISSING" || code === "STORAGE_CHAT_PROJECT_MISSING" || code === "STORAGE_CHAT_DELETED" || code === "STORAGE_QUOTA_EXCEEDED") throw new StorageError(code);
             }
             throw new StorageError("STORAGE_UNAVAILABLE");
         }

@@ -152,33 +152,85 @@ async function getSourcePrompts(source: PromptSource): Promise<Prompt[]> {
     return usePromptSourceStore.getState().sources.includes(source) ? latest?.items ?? [] : [];
 }
 
-async function getAllPrompts(): Promise<Prompt[]> {
-    const settled = await Promise.all(
-        enabledSources().map(async (source) => {
-            try {
-                return await getSourcePrompts(source);
-            } catch {
-                return [];
-            }
-        }),
-    );
-    return settled.flat();
+function isLocalBuiltInSource(source: PromptSource) {
+    return source.builtIn && source.url.startsWith("/prompt-sources/");
+}
+
+type LocalPromptSegmentResult = { items: Prompt[]; tags: string[]; total: number };
+
+/** 向服务端请求内置本地源的一页结果；服务端负责加载大数据源并过滤，避免浏览器下载整份 JSON。 */
+async function fetchLocalPromptSegment(sources: PromptSource[], options: { keyword: string; tags: string[]; category: string; offset: number; limit: number }): Promise<LocalPromptSegmentResult | null> {
+    const params = new URLSearchParams();
+    params.set("sources", sources.map((source) => source.id).join(","));
+    if (options.keyword) params.set("keyword", options.keyword);
+    if (isActiveOption(options.category)) params.set("category", options.category);
+    for (const tag of options.tags) params.append("tag", tag);
+    params.set("offset", String(options.offset));
+    params.set("limit", String(options.limit));
+    try {
+        const response = await fetch(`/api/public/prompts?${params.toString()}`, { headers: { accept: "application/json" } });
+        if (!response.ok) return null;
+        const data = await response.json() as Partial<LocalPromptSegmentResult>;
+        if (!Array.isArray(data.items) || typeof data.total !== "number") return null;
+        return { items: data.items, tags: Array.isArray(data.tags) ? data.tags : [], total: data.total };
+    } catch {
+        return null;
+    }
 }
 
 export async function fetchPrompts({ keyword = "", tag = [], category = ALL_PROMPTS_OPTION, page = 1, pageSize = 20 }: { keyword?: string; tag?: string[]; category?: string; page?: number; pageSize?: number } = {}) {
-    const items = await getAllPrompts();
     const normalizedKeyword = keyword.trim().toLowerCase();
     const normalizedPage = Math.max(1, page);
     const normalizedPageSize = Math.max(1, Math.min(100, pageSize));
-    const withoutTagFilter = filterPrompts(items, { keyword: normalizedKeyword, category, tags: [] });
-    const filtered = filterPrompts(items, { keyword: normalizedKeyword, category, tags: tag });
-    const categories = enabledSources().map((source) => source.name);
+    const start = (normalizedPage - 1) * normalizedPageSize;
+    const end = start + normalizedPageSize;
+    const enabled = enabledSources();
+
+    // 按源顺序切段：随应用发布的内置源走服务端分页，外链源仍由浏览器直连拉取，最后按原顺序合并这一页。
+    const segments: { local: boolean; sources: PromptSource[] }[] = [];
+    for (const source of enabled) {
+        const local = isLocalBuiltInSource(source);
+        const last = segments[segments.length - 1];
+        if (last && last.local === local) last.sources.push(source);
+        else segments.push({ local, sources: [source] });
+    }
+
+    let total = 0;
+    const pageItems: Prompt[] = [];
+    const tagSet = new Set<string>();
+    const addTags = (tags: string[]) => { for (const name of tags) if (name) tagSet.add(name); };
+
+    for (const segment of segments) {
+        const segmentStart = total;
+        const overlaps = segmentStart < end;
+        if (segment.local) {
+            // 先尝试服务端按页检索；接口不可用时回退到浏览器下载整份 JSON 的旧逻辑。
+            const offset = overlaps ? Math.max(0, start - segmentStart) : 0;
+            const limit = overlaps ? Math.max(0, end - Math.max(start, segmentStart)) : 0;
+            const result = await fetchLocalPromptSegment(segment.sources, { keyword: normalizedKeyword, tags: tag, category, offset, limit });
+            if (result) {
+                total += result.total;
+                addTags(result.tags);
+                if (overlaps && result.items.length) pageItems.push(...result.items.slice(0, limit));
+                continue;
+            }
+        }
+        const bySource = await Promise.all(segment.sources.map(async (source) => {
+            try { return await getSourcePrompts(source); } catch { return []; }
+        }));
+        const items = bySource.flat();
+        const withoutTagFilter = filterPrompts(items, { keyword: normalizedKeyword, category, tags: [] });
+        const filtered = filterPrompts(items, { keyword: normalizedKeyword, category, tags: tag });
+        total += filtered.length;
+        addTags(collectTags(withoutTagFilter));
+        if (overlaps) pageItems.push(...filtered.slice(Math.max(0, start - segmentStart), Math.max(0, end - segmentStart)));
+    }
 
     return {
-        items: filtered.slice((normalizedPage - 1) * normalizedPageSize, normalizedPage * normalizedPageSize),
-        tags: collectTags(withoutTagFilter),
-        categories,
-        total: filtered.length,
+        items: pageItems,
+        tags: Array.from(tagSet),
+        categories: enabled.map((source) => source.name),
+        total,
     };
 }
 

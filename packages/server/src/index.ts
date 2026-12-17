@@ -23,7 +23,7 @@ import { logger } from "./utils/logger.js";
 export type WebHost = { middleware: RequestHandler; close: () => Promise<void> };
 export type LocalWeb = { directory: string } | { create: (http: Server) => Promise<WebHost> };
 
-export async function startLocalServer(options: { dataDirectory: string; web: LocalWeb; port: number; host?: string; auth?: AuthOptions; skipThirdPartyPlugins?: boolean; mcp?: ServerConfig["mcp"] }) {
+export async function startLocalServer(options: { dataDirectory: string; web: LocalWeb; port: number; host?: string; auth?: AuthOptions; skipThirdPartyPlugins?: boolean; mcp?: ServerConfig["mcp"]; promptSourcesDirectory?: string }) {
     if ("directory" in options.web) await access(path.join(options.web.directory, "index.html"));
 
     // 存储后端：默认文件系统（本地 CLI 与现有部署），CANVAS_STORAGE=sqlite 切到数据库。
@@ -159,6 +159,7 @@ export async function startLocalServer(options: { dataDirectory: string; web: Lo
             creditsFor: multiUser ? (userId) => creditsOf(userId) : undefined,
             database: multiUser ? db : undefined,
             dataDirectory: multiUser ? options.dataDirectory : undefined,
+            promptSourcesDirectory: options.promptSourcesDirectory,
             storageFor: multiUser ? storageOf : undefined,
             systemChannels: systemChannelsOf,
             mountExtra: multiUser ? (target) => mountAdminChannels(target, {

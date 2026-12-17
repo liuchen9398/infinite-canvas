@@ -17,12 +17,13 @@ const workSyncWriteSchema = syncWriteSchema.extend({ next: workSyncRecordSchema 
 const chatSyncWriteSchema = syncWriteSchema.extend({ next: chatSyncRecordSchema });
 const chatDeletionSchema = z.object({ next: chatSyncRecordSchema, clientId: z.string() }).strict();
 
-async function sendAsset(res: Response, asset: { handle: FileHandle; mime: string }) {
+async function sendAsset(res: Response, asset: { handle: FileHandle; mime: string }, cacheControl = "private, no-store") {
     try {
         if (res.destroyed) return;
         res.setHeader("Content-Type", asset.mime);
         res.setHeader("X-Content-Type-Options", "nosniff");
-        res.setHeader("Cache-Control", "private, no-store");
+        res.setHeader("Cache-Control", cacheControl);
+        if (cacheControl.includes("immutable")) res.setHeader("Vary", "Cookie");
         res.setHeader("Content-Disposition", "attachment");
         await pipeline(asset.handle.createReadStream({ start: 0 }), res);
     } catch (error) {
@@ -146,7 +147,8 @@ export function mountStorage(app: Express, storageOf: (req: any) => WorkspaceSto
     app.get("/api/assets/:collection/:key", async (req, res) => {
         const asset = await storageOf(req).openAsset(assetCollection(req.params.collection), req.params.key);
         if (!asset) return void res.sendStatus(404);
-        await sendAsset(res, asset);
+        // 图片、缩略图、音视频按唯一 key 写入后不再修改，允许浏览器长期缓存，避免每次进页面都重新下载。
+        await sendAsset(res, asset, "private, max-age=31536000, immutable");
     });
     app.put("/api/assets/:collection/:key", async (req, res) => {
         const clientId = req.headers["x-canvas-client-id"];

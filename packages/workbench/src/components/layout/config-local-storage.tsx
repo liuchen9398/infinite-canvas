@@ -68,13 +68,28 @@ export function ConfigLocalStorage({ signal }: { signal: AbortSignal }) {
     const contentBytes = usage?.contentBytes ?? 0;
     const assetBytes = usage ? usage.categories.filter((category) => assetCategories.has(category.id)).reduce((total, category) => total + category.bytes, 0) : 0;
     const otherBytes = Math.max(0, contentBytes - assetBytes);
-    const assetPercent = contentBytes > 0 ? (assetBytes / contentBytes) * 100 : 0;
-    const otherPercent = 100 - assetPercent;
+    const quotaMode = usage?.quotaBytes !== undefined;
+    // 有配额时饼环的分母是账号被分配的总额度；未设配额时退回按已用内容占比展示。
+    const quotaLimit = quotaMode && typeof usage?.quotaBytes === "number" && usage.quotaBytes > 0 ? usage.quotaBytes : null;
+    const chartTotal = Math.max(quotaLimit ?? contentBytes, contentBytes, 1);
+    const remainingBytes = quotaLimit !== null ? Math.max(0, quotaLimit - contentBytes) : 0;
+    const assetPercent = Math.min(100, (assetBytes / chartTotal) * 100);
+    const otherPercent = Math.min(100, (otherBytes / chartTotal) * 100);
+    const remainingPercent = Math.min(100, (remainingBytes / chartTotal) * 100);
     const parts = [
         { label: "资产", bytes: assetBytes, percent: assetPercent, color: assetColor },
         { label: "其他", bytes: otherBytes, percent: otherPercent, color: otherColor },
+        ...(quotaLimit !== null ? [{ label: "剩余", bytes: remainingBytes, percent: remainingPercent, color: "var(--storage-track)" }] : []),
     ];
-    const quotaMode = usage?.quotaBytes !== undefined;
+    let sliceOffset = 0;
+    const slices = parts.filter((part) => part.label !== "剩余").map((part) => {
+        const dash = part.percent;
+        const offset = sliceOffset;
+        sliceOffset += dash;
+        return { ...part, dash, offset };
+    });
+    const chartLabel = parts.map((part) => `${part.label} ${formatStorageBytes(part.bytes)}，占 ${formatStoragePercent(part.percent)}`).join("；")
+        + (quotaLimit !== null ? `；总配额 ${formatStorageBytes(quotaLimit)}` : "");
     const metrics: { label: string; value: number | null; total?: number | "unlimited" | null; emptyText?: string }[] = usage ? [
         { label: "占用空间", value: usage.contentBytes, total: null },
         quotaMode
@@ -91,9 +106,9 @@ export function ConfigLocalStorage({ signal }: { signal: AbortSignal }) {
             {!usage && loading ? (
                 <div role="status" className="flex min-h-64 flex-col items-center justify-center gap-2 text-sm"><LoaderCircle aria-hidden className="size-5 animate-spin" />正在统计存储用量</div>
             ) : usage ? (
-                <section className="rounded-xl border border-(--storage-line) p-5 sm:p-6" aria-label="资产占用">
+                <section className="rounded-xl border border-(--storage-line) p-5 sm:p-6" aria-label="存储空间占用">
                     <div className="flex items-center justify-between gap-4">
-                        <h3 className="m-0 text-sm font-semibold">资产占用</h3>
+                        <h3 className="m-0 text-sm font-semibold">存储空间占用</h3>
                         <div className="flex items-center gap-1">
                             {canOpenFolder && <Button type="button" variant="ghost" onClick={() => void openFolder()}><FolderOpen aria-hidden className="size-3.5" />打开存储文件夹</Button>}
                             <ChannelRemoveConfirmation question="清理未使用的文件？" description="将删除没有被画布、资产、生成记录、聊天和插件使用的图片与音视频。已删除内容的撤销记录可能无法再恢复其中的文件。" onConfirm={cleanup}>
@@ -106,12 +121,9 @@ export function ConfigLocalStorage({ signal }: { signal: AbortSignal }) {
                     </div>
                     <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-6">
                         <div className="size-36 shrink-0 sm:size-40">
-                            <svg viewBox="0 0 120 120" className="size-full -rotate-90" role="img" aria-label={`资产 ${formatStorageBytes(assetBytes)}，占 ${formatStoragePercent(assetPercent)}；其他 ${formatStorageBytes(otherBytes)}，占 ${formatStoragePercent(otherPercent)}`}>
+                            <svg viewBox="0 0 120 120" className="size-full -rotate-90" role="img" aria-label={chartLabel}>
                                 <circle cx="60" cy="60" r="50" fill="none" stroke="var(--storage-track)" strokeWidth="16" />
-                                {contentBytes > 0 && <>
-                                    <circle cx="60" cy="60" r="50" pathLength="100" fill="none" stroke={assetColor} strokeWidth="16" strokeDasharray={`${assetPercent} ${100 - assetPercent}`} />
-                                    <circle cx="60" cy="60" r="50" pathLength="100" fill="none" stroke={otherColor} strokeWidth="16" strokeDasharray={`${otherPercent} ${100 - otherPercent}`} strokeDashoffset={-assetPercent} />
-                                </>}
+                                {contentBytes > 0 && slices.map((slice) => slice.dash > 0 ? <circle key={slice.label} cx="60" cy="60" r="50" pathLength="100" fill="none" stroke={slice.color} strokeWidth="16" strokeDasharray={`${slice.dash} ${100 - slice.dash}`} strokeDashoffset={-slice.offset} /> : null)}
                             </svg>
                         </div>
                         <div className="w-full min-w-0 flex-1 space-y-3 sm:w-56 sm:flex-none">
